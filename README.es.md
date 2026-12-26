@@ -1,7 +1,7 @@
 ![OPS-Terminal | BLACKARCH OPS](assets/termux-wallpaper-banner.png)
 
-<p align="center"><img src="art/ops-terminal.svg" width="76" alt="OPS-Terminal"></p>
-<h1 align="center">OPS-Terminal</h1>
+<p align="center"><img src="art/ops-terminal.svg" width="76" alt="OPS TERMINAL"></p>
+<h1 align="center">OPS TERMINAL</h1>
 <p align="center"><strong>BLACKARCH OPS | Investigación</strong></p>
 
 <p align="center">
