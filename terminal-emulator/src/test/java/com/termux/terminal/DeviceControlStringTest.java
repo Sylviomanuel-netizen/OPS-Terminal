@@ -44,10 +44,20 @@ public class DeviceControlStringTest extends TerminalTestCase {
 		for (int i = 0; i < 10000; i++) {
 			enterString("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 		}
-		// The terminal should ignore the overlong DCS sequence and continue printing "aaa." and fill at least the first two lines with
-		// them:
-		assertLineIs(0, "aaa");
-		assertLineIs(1, "aaa");
+        // Do not leak an oversized device-control payload into visible text.
+        assertLinesAre("   ", "   ", "   ");
+        enterString("\033\\OK").assertLinesAre("OK ", "   ", "   ");
 	}
+
+    public void testMalformedSixelDoesNotLeakPayload() {
+        withTerminalSized(8, 3).enterString("\033Pq!999999~#1;2;100;0;0~");
+        assertLinesAre("        ", "        ", "        ");
+        enterString("\033\\OK").assertLinesAre("OK      ", "        ", "        ");
+    }
+
+    public void testCancelledSixelReturnsToText() {
+        withTerminalSized(8, 3).enterString("\033Pq#1;2;100;0;0~\030OK");
+        assertLinesAre("OK      ", "        ", "        ");
+    }
 
 }

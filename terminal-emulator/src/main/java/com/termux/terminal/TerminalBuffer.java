@@ -1,6 +1,10 @@
 package com.termux.terminal;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
 
 /**
  * A circular buffer of {@link TerminalRow}:s which keeps notes about what is visible on a logical screen and the scroll
@@ -11,6 +15,85 @@ import java.util.Arrays;
 public final class TerminalBuffer {
 
     TerminalRow[] mLines;
+    // Bounded per-buffer storage. Bitmap styles move with text cells and scrollback.
+    private static final long MAX_BITMAP_BYTES = 32L * 1024 * 1024;
+    private static final int MAX_BITMAPS = 32;
+    private final LinkedHashMap<Integer, TerminalBitmap> mInlineBitmaps = new LinkedHashMap<>();
+    private long mInlineBitmapBytes;
+    private int mNextBitmapId = 1;
+
+    private void clearBitmapCells(int id) {
+        for (TerminalRow row : mLines) {
+            if (row == null || !row.mHasTerminalBitmap) continue;
+            boolean remaining = false;
+            for (int i = 0; i < row.mStyle.length; i++) {
+                long style = row.mStyle[i];
+                if (TextStyle.isTerminalBitmap(style)) {
+                    if (id == -1 || TextStyle.getTerminalBitmapNum(style) == id)
+                        row.mStyle[i] = TextStyle.NORMAL;
+                    else remaining = true;
+                }
+            }
+            row.mHasTerminalBitmap = remaining;
+        }
+    }
+
+    void clearInlineBitmaps() {
+        clearBitmapCells(-1);
+        mInlineBitmaps.clear();
+        mInlineBitmapBytes = 0;
+        mNextBitmapId = 1;
+    }
+
+    private static long bitmapBytes(TerminalBitmap bitmap) {
+        return (long) bitmap.bitmap.getWidth() * bitmap.bitmap.getHeight() * 4;
+    }
+
+    private void pruneInlineBitmaps() {
+        if (mInlineBitmaps.isEmpty()) return;
+        HashSet<Integer> used = new HashSet<>();
+        for (TerminalRow row : mLines) {
+            if (row == null || !row.mHasTerminalBitmap) continue;
+            boolean remaining = false;
+            for (long style : row.mStyle) {
+                if (TextStyle.isTerminalBitmap(style)) {
+                    used.add(TextStyle.getTerminalBitmapNum(style));
+                    remaining = true;
+                }
+            }
+            row.mHasTerminalBitmap = remaining;
+        }
+        Iterator<Map.Entry<Integer, TerminalBitmap>> it = mInlineBitmaps.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<Integer, TerminalBitmap> entry = it.next();
+            if (!used.contains(entry.getKey())) {
+                mInlineBitmapBytes -= bitmapBytes(entry.getValue());
+                it.remove();
+            }
+        }
+    }
+
+    int addInlineBitmap(TerminalBitmap bitmap) {
+        long bytes = bitmapBytes(bitmap);
+        if (bytes > MAX_BITMAP_BYTES) return -1;
+        pruneInlineBitmaps();
+        if (mNextBitmapId > 32767) clearInlineBitmaps();
+        while (mInlineBitmaps.size() >= MAX_BITMAPS || mInlineBitmapBytes + bytes > MAX_BITMAP_BYTES) {
+            int oldest = mInlineBitmaps.keySet().iterator().next();
+            TerminalBitmap removed = mInlineBitmaps.remove(oldest);
+            mInlineBitmapBytes -= bitmapBytes(removed);
+            clearBitmapCells(oldest);
+        }
+        int id = mNextBitmapId++;
+        mInlineBitmaps.put(id, bitmap);
+        mInlineBitmapBytes += bytes;
+        return id;
+    }
+
+    public TerminalBitmap getInlineBitmap(long style) {
+        return TextStyle.isTerminalBitmap(style) ? mInlineBitmaps.get(TextStyle.getTerminalBitmapNum(style)) : null;
+    }
+
     /** The length of {@link #mLines}. */
     int mTotalRows;
     /** The number of rows and columns visible on the screen. */
@@ -468,6 +551,7 @@ public final class TerminalBuffer {
             int endOfLine = (rectangular || y + 1 == bottom) ? right : rightMargin;
             for (int x = startOfLine; x < endOfLine; x++) {
                 long currentStyle = line.getStyle(x);
+                if (TextStyle.isTerminalBitmap(currentStyle)) continue;
                 int foreColor = TextStyle.decodeForeColor(currentStyle);
                 int backColor = TextStyle.decodeBackColor(currentStyle);
                 int effect = TextStyle.decodeEffect(currentStyle);
@@ -492,6 +576,7 @@ public final class TerminalBuffer {
             Arrays.fill(mLines, mScreenFirstRow - mActiveTranscriptRows, mScreenFirstRow, null);
         }
         mActiveTranscriptRows = 0;
+        pruneInlineBitmaps();
     }
 
 }

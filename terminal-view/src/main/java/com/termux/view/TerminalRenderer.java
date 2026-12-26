@@ -1,11 +1,14 @@
 package com.termux.view;
 
 import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 
 import com.termux.terminal.TerminalBuffer;
+import com.termux.terminal.TerminalBitmap;
 import com.termux.terminal.TerminalEmulator;
 import com.termux.terminal.TerminalRow;
 import com.termux.terminal.TextStyle;
@@ -103,6 +106,34 @@ public final class TerminalRenderer {
                 final boolean insideSelection = column >= selx1 && column <= selx2;
                 final long style = lineObject.getStyle(column);
 
+                if (TextStyle.isTerminalBitmap(style)) {
+                    if (lastRunStartColumn >= 0 && column > lastRunStartColumn && measuredWidthForRun > 0) {
+                        int cursorColor = lastRunInsideCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0;
+                        boolean invertCursor = lastRunInsideCursor && cursorShape == TerminalEmulator.TERMINAL_CURSOR_STYLE_BLOCK;
+                        drawTextRun(canvas, line, palette, heightOffset, lastRunStartColumn, column - lastRunStartColumn,
+                            lastRunStartIndex, currentCharIndex - lastRunStartIndex, measuredWidthForRun,
+                            cursorColor, cursorShape, lastRunStyle, reverseVideo || invertCursor || lastRunInsideSelection);
+                    }
+                    TerminalBitmap bitmap = screen.getInlineBitmap(style);
+                    if (bitmap != null) {
+                        Rect source = bitmap.getCellRect(TextStyle.getTerminalBitmapX(style), TextStyle.getTerminalBitmapY(style));
+                        if (source != null) {
+                            float left = column * mFontWidth;
+                            float top = heightOffset - mFontLineSpacing;
+                            canvas.drawBitmap(bitmap.getBitmap(), source, new RectF(left, top,
+                                left + mFontWidth * source.width() / bitmap.getCellWidth(),
+                                top + (float)mFontLineSpacing * source.height() / bitmap.getCellHeight()), null);
+                        }
+                    }
+                    column += Math.max(1, codePointWcWidth);
+                    currentCharIndex += charsForCodePoint;
+                    while (currentCharIndex < charsUsedInLine && WcWidth.width(line, currentCharIndex) <= 0)
+                        currentCharIndex += Character.isHighSurrogate(line[currentCharIndex]) ? 2 : 1;
+                    lastRunStartColumn = -1;
+                    measuredWidthForRun = 0.f;
+                    continue;
+                }
+
                 // Check if the measured text width for this code point is not the same as that expected by wcwidth().
                 // This could happen for some fonts which are not truly monospace, or for more exotic characters such as
                 // smileys which android font renders as wide.
@@ -111,8 +142,8 @@ public final class TerminalRenderer {
                     currentCharIndex, charsForCodePoint);
                 final boolean fontWidthMismatch = Math.abs(measuredCodePointWidth / mFontWidth - codePointWcWidth) > 0.01;
 
-                if (style != lastRunStyle || insideCursor != lastRunInsideCursor || insideSelection != lastRunInsideSelection || fontWidthMismatch || lastRunFontWidthMismatch) {
-                    if (column == 0) {
+                if (lastRunStartColumn < 0 || style != lastRunStyle || insideCursor != lastRunInsideCursor || insideSelection != lastRunInsideSelection || fontWidthMismatch || lastRunFontWidthMismatch) {
+                    if (lastRunStartColumn < 0 || column == lastRunStartColumn || measuredWidthForRun <= 0) {
                         // Skip first column as there is nothing to draw, just record the current style.
                     } else {
                         final int columnWidthSinceLastRun = column - lastRunStartColumn;
@@ -144,6 +175,7 @@ public final class TerminalRenderer {
                 }
             }
 
+            if (lastRunStartColumn < 0 || measuredWidthForRun <= 0) continue;
             final int columnWidthSinceLastRun = columns - lastRunStartColumn;
             final int charsSinceLastRun = currentCharIndex - lastRunStartIndex;
             int cursorColor = lastRunInsideCursor ? mEmulator.mColors.mCurrentColors[TextStyle.COLOR_INDEX_CURSOR] : 0;

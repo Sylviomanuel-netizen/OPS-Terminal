@@ -1,6 +1,7 @@
 package com.termux.terminal;
 
 import android.util.Base64;
+import android.graphics.Bitmap;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -196,6 +197,8 @@ public final class TerminalEmulator {
 
     /** The current state of the escape sequence state machine. One of the ESC_* constants. */
     private int mEscapeState;
+    private boolean mDcsEscape, mDcsDiscard;
+    private SixelDecoder mSixelDecoder;
 
     private final SavedScreenState mSavedStateMain = new SavedScreenState();
     private final SavedScreenState mSavedStateAlt = new SavedScreenState();
@@ -381,6 +384,11 @@ public final class TerminalEmulator {
     }
 
     public void resize(int columns, int rows, int cellWidthPixels, int cellHeightPixels) {
+        if (columns != mColumns || rows != mRows || cellWidthPixels != mCellWidthPixels || cellHeightPixels != mCellHeightPixels) {
+            mMainBuffer.clearInlineBitmaps();
+            mAltBuffer.clearInlineBitmaps();
+            if (mSixelDecoder != null) mSixelDecoder.abort();
+        }
         this.mCellWidthPixels = cellWidthPixels;
         this.mCellHeightPixels = cellHeightPixels;
 
@@ -535,7 +543,8 @@ public final class TerminalEmulator {
             } else {
                 // Not a UTF-8 continuation byte so replace the entire sequence up to now with the replacement char:
                 mUtf8Index = mUtf8ToFollow = 0;
-                emitCodePoint(UNICODE_REPLACEMENT_CHAR);
+                if (mEscapeState == ESC_P) receiveDcs(UNICODE_REPLACEMENT_CHAR);
+                else emitCodePoint(UNICODE_REPLACEMENT_CHAR);
                 // The Unicode Standard Version 6.2 – Core Specification
                 // (http://www.unicode.org/versions/Unicode6.2.0/ch03.pdf):
                 // "If the converter encounters an ill-formed UTF-8 code unit sequence which starts with a valid first
@@ -565,6 +574,10 @@ public final class TerminalEmulator {
     }
 
     public void processCodePoint(int b) {
+        if (mEscapeState == ESC_P) {
+            receiveDcs(b);
+            return;
+        }
         // The Application Program-Control (APC) string might be arbitrary non-printable characters, so handle that early.
         if (mEscapeState == ESC_APC) {
             doApc(b);
@@ -908,6 +921,82 @@ public final class TerminalEmulator {
                 }
                 if (!mContinueSequence) mEscapeState = ESC_NONE;
                 break;
+        }
+    }
+
+    /** Stream graphics payloads without filling the legacy 8 KiB DCS text buffer. */
+    private void receiveDcs(int b) {
+        if (b == 24 || b == 26) { // CAN / SUB cancel the DCS.
+            clearDcs();
+            return;
+        }
+        if (b == 0x9c || (mDcsEscape && b == '\\')) {
+            if (!mDcsDiscard) {
+                if (mSixelDecoder != null) {
+                    SixelDecoder.Image image = mSixelDecoder.finish();
+                    if (image != null) displaySixel(image);
+                } else {
+                    doDeviceControl('\\');
+                }
+            }
+            clearDcs();
+            return;
+        }
+        if (mDcsEscape) {
+            // Ignore malformed graphics until a real terminator, not as shell text.
+            mDcsDiscard = true;
+            if (mSixelDecoder != null) mSixelDecoder.abort();
+        }
+        mDcsEscape = b == 27;
+        if (mDcsEscape || mDcsDiscard) return;
+        if (mSixelDecoder != null) {
+            mSixelDecoder.accept(b);
+        } else if (b == 'q' && mOSCOrDeviceControlArgs.length() <= 32 &&
+                mOSCOrDeviceControlArgs.toString().matches("[0-9]*;?[0-9]*;?[0-9]*")) {
+            String[] header = mOSCOrDeviceControlArgs.toString().split(";", -1);
+            boolean transparent = header.length > 1 && header[1].matches("0*1");
+            int background = transparent ? 0 : (mBackColor >= 0 && mBackColor < mColors.mCurrentColors.length
+                ? mColors.mCurrentColors[mBackColor] : mBackColor);
+            mSixelDecoder = new SixelDecoder(background);
+            mOSCOrDeviceControlArgs.setLength(0);
+        } else if (b >= 32) {
+            if (mOSCOrDeviceControlArgs.length() < MAX_OSC_STRING_LENGTH) {
+                mOSCOrDeviceControlArgs.appendCodePoint(b);
+            } else {
+                mDcsDiscard = true;
+                mOSCOrDeviceControlArgs.setLength(0);
+            }
+        }
+    }
+
+    private void clearDcs() {
+        mSixelDecoder = null;
+        mDcsEscape = mDcsDiscard = false;
+        mOSCOrDeviceControlArgs.setLength(0);
+        finishSequence();
+    }
+
+    private void displaySixel(SixelDecoder.Image image) {
+        if (mCellWidthPixels <= 0 || mCellHeightPixels <= 0) return;
+        int startCol = mCursorCol;
+        int right = startCol < mRightMargin ? mRightMargin : mColumns;
+        int width = Math.min(image.width, (right - startCol) * mCellWidthPixels);
+        if (width <= 0) return;
+        try {
+            Bitmap bitmap = Bitmap.createBitmap(image.pixels, 0, image.stride, width, image.height, Bitmap.Config.ARGB_8888);
+            TerminalBitmap inline = new TerminalBitmap(bitmap, mCellWidthPixels, mCellHeightPixels);
+            int id = mScreen.addInlineBitmap(inline);
+            if (id < 0) return;
+            for (int row = 0; row < inline.rows; row++) {
+                for (int col = 0; col < inline.columns; col++)
+                    mScreen.setChar(startCol + col, mCursorRow, ' ', TextStyle.encodeTerminalBitmap(id, col, row));
+                if (mCursorRow >= mBottomMargin && mCursorRow == mRows - 1) break;
+                // Leave the cursor on the final image row; the application's newline moves below it.
+                if (row + 1 < inline.rows) doLinefeed();
+            }
+            setCursorCol(startCol);
+        } catch (OutOfMemoryError | IllegalArgumentException ignored) {
+            // A malformed or oversized image must never crash the terminal session.
         }
     }
 
@@ -1469,6 +1558,8 @@ public final class TerminalEmulator {
             case '0': // SS3, ignore.
                 break;
             case 'P': // Device control string
+                mDcsEscape = mDcsDiscard = false;
+                mSixelDecoder = null;
                 mOSCOrDeviceControlArgs.setLength(0);
                 continueSequence(ESC_P);
                 break;
@@ -1714,7 +1805,7 @@ public final class TerminalEmulator {
                 // The important part that may still be used by some (tmux stores this value but does not currently use it)
                 // is the first response parameter identifying the terminal service class, where we send 64 for "vt420".
                 // This is followed by a list of attributes which is probably unused by applications. Send like xterm.
-                if (getArg0(0) == 0) mSession.write("\033[?64;1;2;6;9;15;18;21;22c");
+                if (getArg0(0) == 0) mSession.write("\033[?64;1;2;4;6;9;15;18;21;22c");
                 break;
             case 'd': // ESC [ Pn d - Vert Position Absolute
                 setCursorRow(Math.min(Math.max(1, getArg0(1)), mRows) - 1);
@@ -2524,6 +2615,9 @@ public final class TerminalEmulator {
 
     /** Reset terminal state so user can interact with it regardless of present state. */
     public void reset() {
+        clearDcs();
+        mMainBuffer.clearInlineBitmaps();
+        mAltBuffer.clearInlineBitmaps();
         setCursorStyle();
         mArgIndex = 0;
         mContinueSequence = false;
