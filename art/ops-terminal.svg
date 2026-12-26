@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="144" height="144" role="img" aria-label="OPS-Terminal">
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="#0D0E11"/>
+  <path fill="#E51432" d="M29,35 H43 L62,54 L43,73 H29 L48,54 Z"/>
+  <path fill="#FF3545" d="M29,35 H43 L62,54 H48 Z"/>
+  <path fill="#FAFAFC" d="M53,73 L62,64 H79 V73 Z"/>
+</svg>

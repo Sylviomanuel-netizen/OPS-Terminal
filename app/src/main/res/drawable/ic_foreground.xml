@@ -5,16 +5,14 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Keep the arch and prompt inside the adaptive icon's centered safe area. -->
+    <!-- Keep the prompt and cursor inside the centered 66 dp safe circle. -->
     <path
-        android:fillColor="#16E0ED"
-        android:pathData="M54,25 L68.6,53 L67.8,55.1 L78.5,76 H74 L72.9,75.1 L63,55.5 L63.8,53.3 L54,34 L34.1,75.1 L33,76 H29.5 Z" />
-
+        android:fillColor="#E51432"
+        android:pathData="M29,35 H43 L62,54 L43,73 H29 L48,54 Z" />
     <path
-        android:fillColor="#16E0ED"
-        android:pathData="M47.5,60 L53.3,65.6 L47.5,71.2 L45.9,69.5 L49.8,65.6 L45.9,61.7 Z" />
-
+        android:fillColor="#FF3545"
+        android:pathData="M29,35 H43 L62,54 H48 Z" />
     <path
-        android:fillColor="#F42A46"
-        android:pathData="M54.8,68.4 H62.4 V70.7 H54.8 Z" />
+        android:fillColor="#FAFAFC"
+        android:pathData="M53,73 L62,64 H79 V73 Z" />
 </vector>
