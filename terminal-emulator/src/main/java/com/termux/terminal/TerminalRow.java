@@ -47,6 +47,26 @@ public final class TerminalRow {
     boolean mLineWrap;
     /** The style bits of each cell in the row. See {@link TextStyle}. */
     final long[] mStyle;
+    private InlineImage.Slice images;
+
+    public InlineImage.Slice images() { return images; }
+
+    void clearImages() { images = null; }
+
+    void addImage(InlineImage image, int left, int row) {
+        images = new InlineImage.Slice(image, left, row, images);
+    }
+
+    private void eraseImages(int start, int end) {
+        InlineImage.Slice previous = null, item = images;
+        while (item != null) {
+            if (start < item.column + item.image.columns && end > item.column) {
+                if (previous == null) images = item.next;
+                else previous.next = item.next;
+            } else previous = item;
+            item = item.next;
+        }
+    }
     /** If this row might contain chars with width != 1, used for deactivating fast path */
     boolean mHasNonOneWidthOrSurrogateChars;
 
@@ -60,6 +80,12 @@ public final class TerminalRow {
 
     /** NOTE: The sourceX2 is exclusive. */
     public void copyInterval(TerminalRow line, int sourceX1, int sourceX2, int destinationX) {
+        // Preserve whole image slices during insert/delete line operations.
+        InlineImage.Slice copied = null;
+        for (InlineImage.Slice s = line.images; s != null; s = s.next) {
+            if (sourceX1 <= s.column && s.column + s.image.columns <= sourceX2)
+                copied = new InlineImage.Slice(s.image, destinationX + s.column - sourceX1, s.row, copied);
+        }
         mHasNonOneWidthOrSurrogateChars |= line.mHasNonOneWidthOrSurrogateChars;
         final int x1 = line.findStartOfColumn(sourceX1);
         final int x2 = line.findStartOfColumn(sourceX2);
@@ -81,6 +107,12 @@ public final class TerminalRow {
                 latestNonCombiningWidth = w;
             }
             setChar(destinationX, codePoint, line.getStyle(sourceX1));
+        }
+        while (copied != null) {
+            InlineImage.Slice next = copied.next;
+            copied.next = images;
+            images = copied;
+            copied = next;
         }
     }
 
@@ -142,6 +174,7 @@ public final class TerminalRow {
     }
 
     public void clear(long style) {
+        clearImages();
         Arrays.fill(mText, ' ');
         Arrays.fill(mStyle, style);
         mSpaceUsed = (short) mColumns;
@@ -156,6 +189,7 @@ public final class TerminalRow {
         mStyle[columnToSet] = style;
 
         final int newCodePointDisplayWidth = WcWidth.width(codePoint);
+        if (images != null) eraseImages(columnToSet, columnToSet + Math.max(1, newCodePointDisplayWidth));
 
         // Fast path when we don't have any chars with width != 1
         if (!mHasNonOneWidthOrSurrogateChars) {
@@ -271,6 +305,7 @@ public final class TerminalRow {
     }
 
     boolean isBlank() {
+        if (images != null) return false;
         for (int charIndex = 0, charLen = getSpaceUsed(); charIndex < charLen; charIndex++)
             if (mText[charIndex] != ' ') return false;
         return true;

@@ -17,6 +17,8 @@ An independent fork based on [Termux 0.118.3](https://github.com/termux/termux-a
 
 Set, adjust, or remove the terminal wallpaper from the context menu.
 
+**[Inline images and Neofetch](docs/INLINE-IMAGES.md)** · The HD preview on this branch renders local pictures alongside shell output and keeps the wallpaper visible. Build `2.0.0-hd.1` (1005) from source to try it. The RC3 download below predates this feature.
+
 ## 01 / Project at a glance
 
 | Field | Details |

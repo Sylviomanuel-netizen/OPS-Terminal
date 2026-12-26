@@ -1,6 +1,9 @@
 package com.termux.view;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.RectF;
+import com.termux.terminal.InlineImage;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
@@ -21,6 +24,8 @@ public final class TerminalRenderer {
     final int mTextSize;
     final Typeface mTypeface;
     private final Paint mTextPaint = new Paint();
+    private final Paint mImagePaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final RectF mImageDest = new RectF();
 
     /** The width of a single mono spaced character obtained by {@link Paint#measureText(String)} on a single 'X'. */
     final float mFontWidth;
@@ -153,6 +158,46 @@ public final class TerminalRenderer {
             }
             drawTextRun(canvas, line, palette, heightOffset, lastRunStartColumn, columnWidthSinceLastRun, lastRunStartIndex, charsSinceLastRun,
                 measuredWidthForRun, cursorColor, cursorShape, lastRunStyle, reverseVideo || invertCursorTextColor || lastRunInsideSelection);
+
+        }
+        drawImages(canvas, screen, topRow, endRow);
+    }
+
+    private static InlineImage.Slice imageRow(TerminalBuffer screen, int row) {
+        return screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row)).images();
+    }
+
+    private static boolean continues(InlineImage.Slice a, InlineImage.Slice candidates, int delta) {
+        for (InlineImage.Slice b = candidates; b != null; b = b.next()) {
+            if (b.image == a.image && b.column == a.column && b.row == a.row + delta) return true;
+        }
+        return false;
+    }
+
+    /** Coalesce adjacent rows so a full photograph is usually one draw, even
+     * during cursor blinks. Clip against the scroll window and any erased rows. */
+    private void drawImages(Canvas canvas, TerminalBuffer screen, int topRow, int endRow) {
+        InlineImage.Slice previous = null;
+        for (int row = topRow; row < endRow; ++row) {
+            InlineImage.Slice line = imageRow(screen, row);
+            for (InlineImage.Slice slice = line; slice != null; slice = slice.next()) {
+                Bitmap bitmap = slice.image.bitmap();
+                if (bitmap == null || continues(slice, previous, -1)) continue;
+                int n = 1;
+                while (row + n < endRow && n + slice.row < slice.image.rows &&
+                       continues(slice, imageRow(screen, row + n), n)) n++;
+                float left = slice.column * mFontWidth;
+                float lineTop = mFontLineSpacingAndAscent + (row - topRow) * mFontLineSpacing;
+                float top = lineTop - slice.row * mFontLineSpacing;
+                mImageDest.set(left, top, left + slice.image.drawWidth(mFontWidth, mFontLineSpacing),
+                               top + slice.image.drawHeight(mFontWidth, mFontLineSpacing));
+                int save = canvas.save();
+                canvas.clipRect(left, lineTop, (slice.column + slice.image.columns) * mFontWidth,
+                                lineTop + n * mFontLineSpacing);
+                canvas.drawBitmap(bitmap, null, mImageDest, mImagePaint);
+                canvas.restoreToCount(save);
+            }
+            previous = line;
         }
     }
 

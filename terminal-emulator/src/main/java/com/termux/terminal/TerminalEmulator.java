@@ -196,6 +196,7 @@ public final class TerminalEmulator {
 
     /** The current state of the escape sequence state machine. One of the ESC_* constants. */
     private int mEscapeState;
+    private InlineImageInput mImageInput;
 
     private final SavedScreenState mSavedStateMain = new SavedScreenState();
     private final SavedScreenState mSavedStateAlt = new SavedScreenState();
@@ -500,6 +501,10 @@ public final class TerminalEmulator {
     }
 
     private void processByte(byte byteToProcess) {
+        if (mImageInput != null) {
+            receiveImageByte(byteToProcess & 255);
+            return;
+        }
         if (mUtf8ToFollow > 0) {
             if ((byteToProcess & 0b11000000) == 0b10000000) {
                 // 10xxxxxx, a continuation byte.
@@ -565,6 +570,10 @@ public final class TerminalEmulator {
     }
 
     public void processCodePoint(int b) {
+        if (mImageInput != null) {
+            receiveImageByte(b);
+            return;
+        }
         // The Application Program-Control (APC) string might be arbitrary non-printable characters, so handle that early.
         if (mEscapeState == ESC_APC) {
             doApc(b);
@@ -913,6 +922,10 @@ public final class TerminalEmulator {
 
     /** When in {@link #ESC_P} ("device control") sequence. */
     private void doDeviceControl(int b) {
+        if (b == 'q' && InlineImageInput.sixelPrefix(mOSCOrDeviceControlArgs)) {
+            beginImage(true);
+            return;
+        }
         switch (b) {
             case (byte) '\\': // End of ESC \ string Terminator
             {
@@ -1714,7 +1727,7 @@ public final class TerminalEmulator {
                 // The important part that may still be used by some (tmux stores this value but does not currently use it)
                 // is the first response parameter identifying the terminal service class, where we send 64 for "vt420".
                 // This is followed by a list of attributes which is probably unused by applications. Send like xterm.
-                if (getArg0(0) == 0) mSession.write("\033[?64;1;2;6;9;15;18;21;22c");
+                if (getArg0(0) == 0) mSession.write("\033[?64;1;2;4;6;9;15;18;21;22c");
                 break;
             case 'd': // ESC [ Pn d - Vert Position Absolute
                 setCursorRow(Math.min(Math.max(1, getArg0(1)), mRows) - 1);
@@ -2279,7 +2292,52 @@ public final class TerminalEmulator {
         return result;
     }
 
+    private void beginImage(boolean sixel) {
+        mOSCOrDeviceControlArgs.setLength(0);
+        mImageInput = new InlineImageInput(sixel);
+        finishSequence();
+    }
+
+    private void receiveImageByte(int b) {
+        InlineImageInput input = mImageInput;
+        if (!input.accept(b)) return;
+        mImageInput = null;
+        finishSequence();
+        if (mCursorCol < mLeftMargin || mCursorCol >= mRightMargin ||
+            mCursorRow < mTopMargin || mCursorRow >= mBottomMargin ||
+            mLeftMargin != 0 || mRightMargin != mColumns) {
+            input.release();
+            return;
+        }
+        // Keep space for a prompt. The following CR/LF is the sender's.
+        int maxRows = Math.max(1, mBottomMargin - mTopMargin - 1);
+        InlineImage image = input.finish(mRightMargin - mCursorCol, maxRows,
+                                         mCellWidthPixels, mCellHeightPixels);
+        if (image == null) { input.release(); return; }
+        if (!image.submit(input, mSession)) return;
+        int left = mCursorCol;
+        mAboutToAutoWrap = false;
+        for (int i = 0; i < image.rows; i++) {
+            if (i > 0) doLinefeed();
+            TerminalRow row = mScreen.allocateFullLineIfNecessary(mScreen.externalToInternalRow(mCursorRow));
+            for (int col = left; col < left + image.columns; ++col)
+                row.setChar(col, ' ', TextStyle.NORMAL);
+            row.addImage(image, left, i);
+            row.mLineWrap = false;
+        }
+        int right = left + image.columns;
+        setCursorCol(Math.min(right, mRightMargin - 1));
+        mAboutToAutoWrap = right == mRightMargin && isDecsetInternalBitSet(DECSET_BIT_AUTOWRAP);
+    }
+
     private void collectOSCArgs(int b) {
+        // Keep the existing 8 KiB cap for ordinary OSCs. Only image payloads
+        // use the streaming receiver, including rejected download requests.
+        if (b == ';' && mOSCOrDeviceControlArgs.length() == 4 &&
+            "1337".contentEquals(mOSCOrDeviceControlArgs)) {
+            beginImage(false);
+            return;
+        }
         if (mOSCOrDeviceControlArgs.length() < MAX_OSC_STRING_LENGTH) {
             mOSCOrDeviceControlArgs.appendCodePoint(b);
             continueSequence(mEscapeState);
@@ -2524,6 +2582,12 @@ public final class TerminalEmulator {
 
     /** Reset terminal state so user can interact with it regardless of present state. */
     public void reset() {
+        if (mImageInput != null) {
+            mImageInput.release();
+            mImageInput = null;
+        }
+        clearInlineImages(mMainBuffer);
+        clearInlineImages(mAltBuffer);
         setCursorStyle();
         mArgIndex = 0;
         mContinueSequence = false;
@@ -2553,6 +2617,10 @@ public final class TerminalEmulator {
 
         mColors.reset();
         mSession.onColorsChanged();
+    }
+
+    private static void clearInlineImages(TerminalBuffer buffer) {
+        for (TerminalRow line : buffer.mLines) if (line != null) line.clearImages();
     }
 
     public String getSelectedText(int x1, int y1, int x2, int y2) {

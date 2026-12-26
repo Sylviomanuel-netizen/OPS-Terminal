@@ -17,6 +17,8 @@ Fork independiente basado en [Termux 0.118.3](https://github.com/termux/termux-a
 
 El menú contextual permite elegir el fondo de la terminal, ajustar su visibilidad y retirarlo.
 
+**[Imágenes en la terminal y Neofetch](docs/INLINE-IMAGES.md#español)** · La versión HD de esta rama muestra fotos junto al texto y conserva el fondo de pantalla. Compila `2.0.0-hd.1` (1005) desde el código fuente para probarla. La descarga de RC3 corresponde a una versión anterior sin esta función.
+
 ## 01 / Resumen del proyecto
 
 | Campo | Detalles |
