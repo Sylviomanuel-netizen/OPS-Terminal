@@ -2,11 +2,12 @@ package com.termux.app.style;
 
 /** Percent values only. Preserve the original wallpaper preference and defaults. */
 final class AppearanceSettings {
-    static final int WALLPAPER = 0, GRAIN = 1, KEYS = 2, SESSIONS = 3;
+    static final int WALLPAPER = 0, OPACITY = 1, BLUR = 2, GRAIN = 3, KEYS = 4, SESSIONS = 5;
     static final String[] NAMES = {
-        "visibility_percent", "grain_percent", "keys_transparency", "sessions_transparency"
+        "visibility_percent", "wallpaper_opacity", "wallpaper_blur",
+        "grain_percent", "keys_transparency", "sessions_transparency"
     };
-    private final int[] values = {60, 0, 0, 0};
+    private final int[] values = {60, 100, 0, 0, 0, 0};
 
     int get(int index) { return values[index]; }
 

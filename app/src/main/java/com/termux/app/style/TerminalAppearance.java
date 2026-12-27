@@ -3,6 +3,7 @@ package com.termux.app.style;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.Window;
@@ -21,6 +22,7 @@ import com.termux.view.TerminalView;
 final class TerminalAppearance {
     private final TermuxActivity activity;
     private final TerminalView terminal;
+    private final WallpaperPreview wallpaper;
     private final View host, keys, sessions;
     private final SharedPreferences prefs;
     private final Drawable originalHostBackground;
@@ -29,6 +31,7 @@ final class TerminalAppearance {
     TerminalAppearance(TermuxActivity activity, TerminalView terminal) {
         this.activity = activity;
         this.terminal = terminal;
+        wallpaper = new WallpaperPreview(terminal);
         host = activity.findViewById(R.id.activity_termux_root_relative_layout);
         keys = activity.findViewById(R.id.terminal_toolbar_view_pager);
         sessions = activity.findViewById(R.id.left_drawer);
@@ -51,11 +54,17 @@ final class TerminalAppearance {
         editor.apply();
     }
 
+    void setWallpaper(Bitmap image) {
+        wallpaper.setImage(image);
+    }
+
     private void apply(AppearanceSettings settings) {
         Drawable target = settings.get(AppearanceSettings.KEYS) == 0
             ? originalHostBackground : terminal.getTerminalBackdrop();
         if (host.getBackground() != target) host.setBackground(target);
         terminal.setTerminalWallpaperVisibility(settings.get(AppearanceSettings.WALLPAPER));
+        terminal.setTerminalWallpaperOpacity(settings.get(AppearanceSettings.OPACITY));
+        wallpaper.setBlur(settings.get(AppearanceSettings.BLUR));
         terminal.setTerminalGrain(settings.get(AppearanceSettings.GRAIN));
         // Leave the text, press feedback, and input targets at full opacity.
         keys.getBackground().mutate().setAlpha(settings.backgroundAlpha(AppearanceSettings.KEYS));
@@ -65,7 +74,8 @@ final class TerminalAppearance {
     void show() {
         if (dialog != null || activity.isFinishing() || activity.isDestroyed()) return;
         AppearanceSettings draft = read();
-        int[] titles = {R.string.ops_visibility, R.string.ops_grain, R.string.ops_keys, R.string.ops_sessions};
+        int[] titles = {R.string.ops_visibility, R.string.ops_wallpaper_opacity,
+            R.string.ops_wallpaper_blur, R.string.ops_grain, R.string.ops_keys, R.string.ops_sessions};
         SeekBar[] bars = new SeekBar[titles.length];
         ScrollView scroll = new ScrollView(activity);
         LinearLayout content = new LinearLayout(activity);
@@ -140,6 +150,7 @@ final class TerminalAppearance {
     }
 
     void destroy() {
+        wallpaper.destroy();
         if (dialog != null) {
             dialog.setOnDismissListener(null);
             dialog.dismiss();

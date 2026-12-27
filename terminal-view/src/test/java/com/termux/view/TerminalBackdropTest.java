@@ -4,6 +4,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TerminalBackdropTest {
+    @Test public void wallpaperAlphaRespectsBothOpacityAndDrawableAlpha() {
+        assertEquals(0, TerminalBackdrop.wallpaperAlpha(255, 0));
+        assertEquals(128, TerminalBackdrop.wallpaperAlpha(255, 50));
+        assertEquals(255, TerminalBackdrop.wallpaperAlpha(255, 100));
+        assertEquals(64, TerminalBackdrop.wallpaperAlpha(128, 50));
+    }
+
     @Test public void tileIsStableAndNeutral() {
         int[] pixels = TerminalBackdrop.noise(128);
         assertEquals(128 * 128, pixels.length);

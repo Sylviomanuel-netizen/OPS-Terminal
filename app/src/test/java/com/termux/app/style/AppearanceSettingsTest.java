@@ -8,9 +8,25 @@ public class AppearanceSettingsTest {
         AppearanceSettings s = new AppearanceSettings();
         assertEquals("visibility_percent", AppearanceSettings.NAMES[AppearanceSettings.WALLPAPER]);
         assertEquals(60, s.get(AppearanceSettings.WALLPAPER));
+        assertEquals(100, s.get(AppearanceSettings.OPACITY));
+        assertEquals(0, s.get(AppearanceSettings.BLUR));
         assertEquals(0, s.get(AppearanceSettings.GRAIN));
         assertEquals(255, s.backgroundAlpha(AppearanceSettings.KEYS));
         assertEquals(255, s.backgroundAlpha(AppearanceSettings.SESSIONS));
+    }
+
+    @Test public void wallpaperControlsAreIndependentOfPanelsAndBrightness() {
+        AppearanceSettings s = new AppearanceSettings();
+        s.set(AppearanceSettings.WALLPAPER, 71);
+        s.set(AppearanceSettings.KEYS, 39);
+        s.set(AppearanceSettings.SESSIONS, 41);
+        s.set(AppearanceSettings.OPACITY, 0);
+        s.set(AppearanceSettings.BLUR, 65);
+        assertEquals(71, s.get(AppearanceSettings.WALLPAPER));
+        assertEquals(39, s.get(AppearanceSettings.KEYS));
+        assertEquals(41, s.get(AppearanceSettings.SESSIONS));
+        assertEquals(0, s.get(AppearanceSettings.OPACITY));
+        assertEquals(65, s.get(AppearanceSettings.BLUR));
     }
 
     @Test public void separateValuesAndDraftReset() {

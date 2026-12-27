@@ -32,9 +32,11 @@ Set, adjust, or remove the terminal wallpaper from the context menu.
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
-2. Open **Wallpaper & transparency** to set wallpaper visibility, film grain, extra keys transparency and sessions panel transparency. Drag any slider to preview the result. Turn on **Preview sessions panel** to see the drawer.
+2. Open **Wallpaper & transparency** to adjust the wallpaper, grain, extra keys and sessions panel. Drag any slider to preview the result. Turn on **Preview sessions panel** to see the drawer.
 3. **Save** keeps the settings. **Cancel** or Back discards changes. **Reset** previews the original settings until you save.
 4. Use **Remove terminal wallpaper** to clear the background image. Grain can also be used on a solid background.
+
+**Wallpaper brightness** keeps the previous visibility setting. **Wallpaper opacity** blends the picture with the terminal background. Set it to 0% to hide the picture. **Wallpaper blur** softens the picture before it is drawn. Set blur to 0% to restore the sharp image. The original wallpaper stays on disk unchanged. The default opacity is 100% and blur starts at 0%.
 
 The sliders affect the surfaces behind the controls. Key labels, terminal text and inline images keep their original opacity. At high transparency, text underneath the sessions panel can be distracting. Reduce its transparency for better contrast.
 

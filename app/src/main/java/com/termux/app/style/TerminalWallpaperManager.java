@@ -34,7 +34,6 @@ public final class TerminalWallpaperManager {
     private final TerminalAppearance appearance;
 
     private final TermuxActivity activity;
-    private final TerminalView terminalView;
     private volatile boolean hostDestroyed;
     private static final Object FILE_LOCK = new Object();
     private static final AtomicLong generation = new AtomicLong();
@@ -64,7 +63,6 @@ public final class TerminalWallpaperManager {
 
     public TerminalWallpaperManager(TermuxActivity activity, TerminalView terminalView) {
         this.activity = activity;
-        this.terminalView = terminalView;
         appearance = new TerminalAppearance(activity, terminalView);
         synchronized (FILE_LOCK) {
             ownerId = ++activeOwnerId;
@@ -212,7 +210,7 @@ public final class TerminalWallpaperManager {
             }
         }
 
-        terminalView.setTerminalWallpaper(null);
+        appearance.setWallpaper(null);
         showMessage("Terminal wallpaper removed");
     }
 
@@ -243,7 +241,7 @@ public final class TerminalWallpaperManager {
             if (!isCurrentOwner() ||
                 generation.get() != requestedGeneration ||
                 activity.isFinishing() || activity.isDestroyed()) return;
-            terminalView.setTerminalWallpaper(bitmap);
+            appearance.setWallpaper(bitmap);
             if (notify) showMessage("Terminal wallpaper applied");
         });
     }

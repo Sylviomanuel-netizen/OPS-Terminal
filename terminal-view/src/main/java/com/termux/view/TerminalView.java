@@ -62,6 +62,11 @@ public final class TerminalView extends View {
         invalidate();
     }
 
+    public void setTerminalWallpaperOpacity(int percent) {
+        mBackdrop.setOpacityPercent(percent);
+        invalidate();
+    }
+
     public void setTerminalWallpaper(Bitmap bitmap) {
         mBackdrop.setImage(bitmap);
         invalidate();

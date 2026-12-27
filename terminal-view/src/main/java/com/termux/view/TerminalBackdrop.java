@@ -4,6 +4,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
@@ -19,8 +21,14 @@ public final class TerminalBackdrop extends Drawable {
     private final Rect source = new Rect();
     private Bitmap wallpaper;
     private int visibility = 60;
+    private int opacity = 100;
     private int grain;
     private int alpha = 255;
+    private ColorFilter externalFilter;
+
+    public TerminalBackdrop() {
+        updateBrightness();
+    }
 
     void setImage(Bitmap bitmap) {
         wallpaper = bitmap;
@@ -28,7 +36,26 @@ public final class TerminalBackdrop extends Drawable {
     }
 
     void setVisibilityPercent(int percent) {
-        visibility = Math.max(0, Math.min(100, percent));
+        int value = Math.max(0, Math.min(100, percent));
+        if (visibility == value) return;
+        visibility = value;
+        updateBrightness();
+        invalidateSelf();
+    }
+
+    private void updateBrightness() {
+        if (externalFilter != null || visibility == 100) {
+            imagePaint.setColorFilter(externalFilter);
+            return;
+        }
+        float gain = visibility / 100f;
+        ColorMatrix matrix = new ColorMatrix();
+        matrix.setScale(gain, gain, gain, 1f);
+        imagePaint.setColorFilter(new ColorMatrixColorFilter(matrix));
+    }
+
+    void setOpacityPercent(int percent) {
+        opacity = Math.max(0, Math.min(100, percent));
         invalidateSelf();
     }
 
@@ -56,21 +83,23 @@ public final class TerminalBackdrop extends Drawable {
     @Override public void draw(Canvas canvas) {
         Rect dst = getBounds();
         if (dst.isEmpty() || alpha == 0) return;
-        if (wallpaper != null && visibility > 0) {
+        if (wallpaper != null && opacity > 0 && visibility > 0) {
             int bw = wallpaper.getWidth(), bh = wallpaper.getHeight();
             float scale = Math.max(dst.width() / (float) bw, dst.height() / (float) bh);
             int w = Math.min(bw, Math.max(1, (int) (dst.width() / scale)));
             int h = Math.min(bh, Math.max(1, (int) (dst.height() / scale)));
             source.set((bw - w) / 2, (bh - h) / 2, (bw + w) / 2, (bh + h) / 2);
-            imagePaint.setAlpha(alpha);
+            imagePaint.setAlpha(wallpaperAlpha(alpha, opacity));
             canvas.drawBitmap(wallpaper, source, dst, imagePaint);
-            imagePaint.setColor(Math.round(alpha * (100 - visibility) / 100f) << 24);
-            canvas.drawRect(dst, imagePaint);
         }
         if (grain > 0) {
             grainPaint.setAlpha(Math.round(alpha * grain / 500f));
             canvas.drawRect(dst, grainPaint);
         }
+    }
+
+    static int wallpaperAlpha(int drawableAlpha, int percent) {
+        return Math.round(drawableAlpha * percent / 100f);
     }
 
     @Override public void setAlpha(int value) {
@@ -81,7 +110,8 @@ public final class TerminalBackdrop extends Drawable {
     @Override public int getAlpha() { return alpha; }
 
     @Override public void setColorFilter(ColorFilter filter) {
-        imagePaint.setColorFilter(filter);
+        externalFilter = filter;
+        updateBrightness();
         grainPaint.setColorFilter(filter);
         invalidateSelf();
     }

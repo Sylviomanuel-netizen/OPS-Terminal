@@ -32,9 +32,11 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 ## 02 / Apariencia
 
 1. Mantén pulsada la terminal y elige **Set terminal wallpaper**.
-2. Abre **Wallpaper & transparency** para ajustar la visibilidad del fondo, el grano, la transparencia de las teclas extra y la del panel de sesiones. Arrastra un control para ver el efecto. Activa **Preview sessions panel** para mostrar el panel.
+2. Abre **Wallpaper & transparency** para ajustar el fondo, el grano y la transparencia de las teclas extra y del panel de sesiones. Arrastra un control para ver el efecto. Activa **Preview sessions panel** para mostrar el panel.
 3. **Save** guarda los ajustes. **Cancel** o Atrás descartan los cambios. **Reset** muestra los valores iniciales hasta que decidas guardarlos.
 4. Usa **Remove terminal wallpaper** para quitar la imagen. El grano también funciona sobre un fondo de color sólido.
+
+**Wallpaper brightness** conserva el valor de visibilidad anterior. **Wallpaper opacity** mezcla la imagen con el color de la terminal. Al 0% oculta la imagen. **Wallpaper blur** desenfoca solo la imagen de fondo. Al 0% recuperas la nitidez original. El archivo guardado se conserva intacto. Los valores iniciales son 100% de opacidad y 0% de desenfoque.
 
 Las letras, las teclas y las imágenes de la terminal conservan su opacidad. Si el texto detrás del panel dificulta la lectura, reduce la transparencia de las sesiones.
 
