@@ -175,7 +175,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
     private static final int CONTEXT_MENU_REPORT_ID = 9;
     private static final int CONTEXT_MENU_SET_WALLPAPER_ID = 12;
     private static final int CONTEXT_MENU_REMOVE_WALLPAPER_ID = 13;
-    private static final int CONTEXT_MENU_WALLPAPER_VISIBILITY_ID = 14;
+    private static final int CONTEXT_MENU_TERMINAL_APPEARANCE_ID = 14;
 
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
 
@@ -622,7 +622,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         menu.add(Menu.NONE, CONTEXT_MENU_STYLING_ID, Menu.NONE, R.string.action_style_terminal);
         menu.add(Menu.NONE, CONTEXT_MENU_SET_WALLPAPER_ID, Menu.NONE, "Set terminal wallpaper");
         menu.add(Menu.NONE, CONTEXT_MENU_REMOVE_WALLPAPER_ID, Menu.NONE, "Remove terminal wallpaper");
-        menu.add(Menu.NONE, CONTEXT_MENU_WALLPAPER_VISIBILITY_ID, Menu.NONE, "Wallpaper visibility");
+        menu.add(Menu.NONE, CONTEXT_MENU_TERMINAL_APPEARANCE_ID, Menu.NONE, R.string.ops_appearance);
         menu.add(Menu.NONE, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, Menu.NONE, R.string.action_toggle_keep_screen_on).setCheckable(true).setChecked(mPreferences.shouldKeepScreenOn());
         menu.add(Menu.NONE, CONTEXT_MENU_HELP_ID, Menu.NONE, R.string.action_open_help);
         menu.add(Menu.NONE, CONTEXT_MENU_SETTINGS_ID, Menu.NONE, R.string.action_open_settings);
@@ -668,8 +668,8 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
             case CONTEXT_MENU_REMOVE_WALLPAPER_ID:
                 mTerminalWallpaperManager.removeWallpaper();
                 return true;
-            case CONTEXT_MENU_WALLPAPER_VISIBILITY_ID:
-                mTerminalWallpaperManager.showVisibilityDialog();
+            case CONTEXT_MENU_TERMINAL_APPEARANCE_ID:
+                mTerminalWallpaperManager.showAppearanceDialog();
                 return true;
             case CONTEXT_MENU_STYLING_ID:
                 showStylingDialog();

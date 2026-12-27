@@ -8,8 +8,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
@@ -57,17 +55,31 @@ public final class TerminalView extends View {
     public TerminalEmulator mEmulator;
 
     public TerminalRenderer mRenderer;
-    private Bitmap mTerminalWallpaper;
-    private int mWallpaperVisibilityPercent = 60;
+    private final TerminalBackdrop mBackdrop = new TerminalBackdrop();
 
     public void setTerminalWallpaperVisibility(int percent) {
-        mWallpaperVisibilityPercent = Math.max(0, Math.min(100, percent));
+        mBackdrop.setVisibilityPercent(percent);
         invalidate();
     }
-    private final Paint mWallpaperPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    public void setTerminalWallpaper(Bitmap bitmap) {
-        mTerminalWallpaper = bitmap;
+
+    public void setTerminalWallpaperOpacity(int percent) {
+        mBackdrop.setOpacityPercent(percent);
         invalidate();
+    }
+
+    public void setTerminalWallpaper(Bitmap bitmap) {
+        mBackdrop.setImage(bitmap);
+        invalidate();
+    }
+
+    public void setTerminalGrain(int percent) {
+        mBackdrop.setGrainPercent(percent);
+        invalidate();
+    }
+
+    /** Attach to the common parent when the wallpaper should continue behind the extra keys. */
+    public TerminalBackdrop getTerminalBackdrop() {
+        return mBackdrop;
     }
 
     public TerminalViewClient mClient;
@@ -1001,22 +1013,9 @@ public final class TerminalView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (mEmulator != null && mTerminalWallpaper != null &&
-            mWallpaperVisibilityPercent > 0 && getWidth() > 0 && getHeight() > 0) {
-            int bw = mTerminalWallpaper.getWidth();
-            int bh = mTerminalWallpaper.getHeight();
-            if (bw > 0 && bh > 0) {
-                float scale = Math.max(getWidth() / (float) bw, getHeight() / (float) bh);
-                int sourceWidth = Math.min(bw, Math.max(1, (int) (getWidth() / scale)));
-                int sourceHeight = Math.min(bh, Math.max(1, (int) (getHeight() / scale)));
-                Rect source = new Rect((bw - sourceWidth) / 2, (bh - sourceHeight) / 2,
-                    (bw + sourceWidth) / 2, (bh + sourceHeight) / 2);
-                canvas.drawBitmap(mTerminalWallpaper, source,
-                    new Rect(0, 0, getWidth(), getHeight()), mWallpaperPaint);
-                canvas.drawColor(
-                    Math.round(255f * (100 - mWallpaperVisibilityPercent) / 100f) << 24
-                );
-            }
+        if (mEmulator != null && mBackdrop.getCallback() == null) {
+            mBackdrop.setBounds(0, 0, getWidth(), getHeight());
+            mBackdrop.draw(canvas);
         }
         if (mEmulator == null) {
             canvas.drawColor(0XFF000000);

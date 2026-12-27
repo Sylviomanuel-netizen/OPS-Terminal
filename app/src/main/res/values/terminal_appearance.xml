@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ops_appearance">Wallpaper &amp; transparency</string>
+    <string name="ops_visibility">Wallpaper brightness</string>
+    <string name="ops_wallpaper_opacity">Wallpaper opacity</string>
+    <string name="ops_wallpaper_blur">Wallpaper blur</string>
+    <string name="ops_grain">Film grain</string>
+    <string name="ops_keys">Extra keys transparency</string>
+    <string name="ops_sessions">Sessions panel transparency</string>
+    <string name="ops_preview_sessions">Preview sessions panel</string>
+    <string name="ops_reset">Reset</string>
+    <string name="ops_save">Save</string>
+    <string name="ops_percent">%1$s · %2$d%%</string>
+</resources>

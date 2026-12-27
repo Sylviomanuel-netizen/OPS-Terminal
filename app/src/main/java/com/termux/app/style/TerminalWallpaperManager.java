@@ -1,6 +1,5 @@
 package com.termux.app.style;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -23,7 +22,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Wallpaper-only feature. No root, shell execution, network server, or system wallpaper access.
+ * Terminal appearance and wallpaper import. No root, shell execution, network server, or system wallpaper access.
  * Images are selected by the user through Android's picker, sampled to <= 2048 pixels per edge,
  * and stored in app-private storage. Worker threads handle image IO and decode.
  */
@@ -32,12 +31,9 @@ public final class TerminalWallpaperManager {
     private static final int MAX_SOURCE_BYTES = 16 * 1024 * 1024;
     private static final int MAX_IMAGE_EDGE = 2048;
     private static final String FILE_NAME = "terminal-wallpaper.jpg";
-    private static final String PREFS_NAME = "terminal_wallpaper_settings";
-    private static final String KEY_VISIBILITY = "visibility_percent";
-    private static final int DEFAULT_VISIBILITY = 60;
+    private final TerminalAppearance appearance;
 
     private final TermuxActivity activity;
-    private final TerminalView terminalView;
     private volatile boolean hostDestroyed;
     private static final Object FILE_LOCK = new Object();
     private static final AtomicLong generation = new AtomicLong();
@@ -67,7 +63,7 @@ public final class TerminalWallpaperManager {
 
     public TerminalWallpaperManager(TermuxActivity activity, TerminalView terminalView) {
         this.activity = activity;
-        this.terminalView = terminalView;
+        appearance = new TerminalAppearance(activity, terminalView);
         synchronized (FILE_LOCK) {
             ownerId = ++activeOwnerId;
             generation.incrementAndGet();
@@ -80,6 +76,7 @@ public final class TerminalWallpaperManager {
      * Does not invalidate operations from newer Activities.
      */
     public void onHostDestroyed() {
+        appearance.destroy();
         synchronized (FILE_LOCK) {
             hostDestroyed = true;
             if (ownerId == activeOwnerId) {
@@ -95,78 +92,8 @@ public final class TerminalWallpaperManager {
         }
     }
 
-    public void showVisibilityDialog() {
-        if (!isCurrentOwner()) return;
-        final int previous = Math.max(0, Math.min(100,
-            activity.getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE)
-                .getInt(KEY_VISIBILITY, DEFAULT_VISIBILITY)));
-
-        android.widget.LinearLayout layout =
-            new android.widget.LinearLayout(activity);
-        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-
-        int padding = Math.round(
-            24f * activity.getResources().getDisplayMetrics().density);
-        layout.setPadding(padding, padding, padding, padding);
-
-        android.widget.TextView label =
-            new android.widget.TextView(activity);
-        label.setText("Wallpaper visibility: " + previous + "%");
-
-        android.widget.SeekBar slider =
-            new android.widget.SeekBar(activity);
-        slider.setMax(100);
-        slider.setProgress(previous);
-
-        layout.addView(label);
-        layout.addView(slider);
-
-        slider.setOnSeekBarChangeListener(
-            new android.widget.SeekBar.OnSeekBarChangeListener() {
-                @Override
-                public void onProgressChanged(
-                    android.widget.SeekBar seekBar,
-                    int progress,
-                    boolean fromUser
-                ) {
-                    if (!isCurrentOwner()) return;
-                    label.setText("Wallpaper visibility: " + progress + "%");
-                    terminalView.setTerminalWallpaperVisibility(progress);
-                }
-
-                @Override
-                public void onStartTrackingTouch(
-                    android.widget.SeekBar seekBar
-                ) {}
-
-                @Override
-                public void onStopTrackingTouch(
-                    android.widget.SeekBar seekBar
-                ) {}
-            }
-        );
-
-        new android.app.AlertDialog.Builder(activity)
-            .setTitle("Wallpaper visibility")
-            .setView(layout)
-            .setPositiveButton("Save", (dialog, which) -> {
-                if (!isCurrentOwner()) return;
-                int value = slider.getProgress();
-                activity.getSharedPreferences(
-                    PREFS_NAME, Activity.MODE_PRIVATE
-                ).edit().putInt(KEY_VISIBILITY, value).apply();
-
-                terminalView.setTerminalWallpaperVisibility(value);
-            })
-            .setNegativeButton("Cancel", (dialog, which) -> {
-                if (isCurrentOwner())
-                    terminalView.setTerminalWallpaperVisibility(previous);
-            })
-            .setOnCancelListener(dialog -> {
-                if (isCurrentOwner())
-                    terminalView.setTerminalWallpaperVisibility(previous);
-            })
-            .show();
+    public void showAppearanceDialog() {
+        if (isCurrentOwner()) appearance.show();
     }
 
     public void pickWallpaper() {
@@ -183,11 +110,6 @@ public final class TerminalWallpaperManager {
     }
 
     public void loadSavedWallpaper() {
-        int visibility = activity.getSharedPreferences(
-            PREFS_NAME, Activity.MODE_PRIVATE
-        ).getInt(KEY_VISIBILITY, DEFAULT_VISIBILITY);
-
-        terminalView.setTerminalWallpaperVisibility(visibility);
         synchronized (FILE_LOCK) {
             if (hostDestroyed || ownerId != activeOwnerId) return;
             final long requestedGeneration = generation.get();
@@ -288,7 +210,7 @@ public final class TerminalWallpaperManager {
             }
         }
 
-        terminalView.setTerminalWallpaper(null);
+        appearance.setWallpaper(null);
         showMessage("Terminal wallpaper removed");
     }
 
@@ -319,7 +241,7 @@ public final class TerminalWallpaperManager {
             if (!isCurrentOwner() ||
                 generation.get() != requestedGeneration ||
                 activity.isFinishing() || activity.isDestroyed()) return;
-            terminalView.setTerminalWallpaper(bitmap);
+            appearance.setWallpaper(bitmap);
             if (notify) showMessage("Terminal wallpaper applied");
         });
     }

@@ -1,6 +1,7 @@
 ![OPS-Terminal | BLACKARCH OPS](assets/termux-wallpaper-banner.png)
 
-<h1 align="center">OPS-Terminal</h1>
+<p align="center"><img src="art/ops-terminal.svg" width="76" alt="OPS TERMINAL"></p>
+<h1 align="center">OPS TERMINAL</h1>
 <p align="center"><strong>BLACKARCH OPS | Investigación</strong></p>
 
 <p align="center">
@@ -17,6 +18,10 @@ Fork independiente basado en [Termux 0.118.3](https://github.com/termux/termux-a
 
 El menú contextual permite elegir el fondo de la terminal, ajustar su visibilidad y retirarlo.
 
+**[Imágenes en la terminal y Neofetch](docs/INLINE-IMAGES.md#español)** · La versión HD de esta rama muestra fotos junto al texto y conserva el fondo de pantalla. Compila `2.0.0-hd.1` (1005) desde el código fuente para probarla. La descarga de RC3 corresponde a una versión anterior sin esta función.
+
+**Actualizaciones** · La firma de los APK de depuración de GitHub puede cambiar entre compilaciones. Conserva tu instalación actual. Para actualizar desde una RC, usa el APK de lanzamiento firmado localmente con el certificado de las RC. El paquete HD sin firmar es para el mantenedor.
+
 ## 01 / Resumen del proyecto
 
 | Campo | Detalles |
@@ -26,11 +31,16 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 | Pruebas realizadas | Instalación limpia en Pixel 9 con GrapheneOS (ARM64) y en emulador Android 16 x86_64. Actualización RC1 → RC2 verificada en x86_64. El APK firmado de RC3 se instaló sobre RC2 y abrió en x86_64 con su SHA-256 verificado. |
 | Versión preliminar | [Descarga RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
 
-## 02 / Controles del fondo
+## 02 / Apariencia
 
 1. Mantén pulsada la terminal y elige **Set terminal wallpaper**.
-2. Selecciona una imagen local y usa **Wallpaper visibility** para ajustar la visibilidad detrás del texto.
-3. Para quitar el fondo guardado, usa **Remove terminal wallpaper**.
+2. Abre **Wallpaper & transparency** para ajustar el fondo, el grano y la transparencia de las teclas extra y del panel de sesiones. Arrastra un control para ver el efecto. Activa **Preview sessions panel** para mostrar el panel.
+3. **Save** guarda los ajustes. **Cancel** o Atrás descartan los cambios. **Reset** muestra los valores iniciales hasta que decidas guardarlos.
+4. Usa **Remove terminal wallpaper** para quitar la imagen. El grano también funciona sobre un fondo de color sólido.
+
+**Wallpaper brightness** conserva el valor de visibilidad anterior. **Wallpaper opacity** mezcla la imagen con el color de la terminal. Al 0% oculta la imagen. **Wallpaper blur** desenfoca solo la imagen de fondo. Al 0% recuperas la nitidez original. El archivo guardado se conserva intacto. Los valores iniciales son 100% de opacidad y 0% de desenfoque.
+
+Las letras, las teclas y las imágenes de la terminal conservan su opacidad. Si el texto detrás del panel dificulta la lectura, reduce la transparencia de las sesiones.
 
 El fondo persistió al cerrar y volver a abrir Termux en el emulador. La app dibuja el fondo directamente en la terminal. [Detalle de las pruebas](docs/VALIDATION.md)
 
