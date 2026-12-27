@@ -20,6 +20,8 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 
 **[Imágenes en la terminal y Neofetch](docs/INLINE-IMAGES.md#español)** · La versión HD de esta rama muestra fotos junto al texto y conserva el fondo de pantalla. Compila `2.0.0-hd.1` (1005) desde el código fuente para probarla. La descarga de RC3 corresponde a una versión anterior sin esta función.
 
+**Actualizaciones** · La firma de los APK de depuración de GitHub puede cambiar entre compilaciones. Conserva tu instalación actual. Para actualizar desde una RC, usa el APK de lanzamiento firmado localmente con el certificado de las RC. El paquete HD sin firmar es para el mantenedor.
+
 ## 01 / Resumen del proyecto
 
 | Campo | Detalles |

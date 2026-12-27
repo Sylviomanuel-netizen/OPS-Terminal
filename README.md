@@ -20,6 +20,8 @@ Set, adjust, or remove the terminal wallpaper from the context menu.
 
 **[Inline images and Neofetch](docs/INLINE-IMAGES.md)** · The HD preview on this branch renders local pictures alongside shell output and keeps the wallpaper visible. Build `2.0.0-hd.1` (1005) from source to try it. The RC3 download below predates this feature.
 
+**Updates** · GitHub debug APKs can change signing keys between builds. Keep your existing installation. Only a release APK signed locally with the RC certificate can follow the RC upgrade path. The unsigned HD artifact is for the maintainer.
+
 ## 01 / Project at a glance
 
 | Field | Details |
