@@ -29,11 +29,14 @@ Set, adjust, or remove the terminal wallpaper from the context menu.
 | Verified runtime | Clean install on Pixel 9 with GrapheneOS (ARM64) and Android 16 x86_64 emulator. RC1 → RC2 passed on x86_64. The signed RC3 APK was installed over RC2 and launched on x86_64 with its SHA-256 verified. |
 | Pre-release | [Download RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
 
-## 02 / Wallpaper controls
+## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
-2. Choose a local image and use **Wallpaper visibility** to adjust it behind the text.
-3. Use **Remove terminal wallpaper** to clear the saved image.
+2. Open **Wallpaper & transparency** to set wallpaper visibility, film grain, extra keys transparency and sessions panel transparency. Drag any slider to preview the result. Turn on **Preview sessions panel** to see the drawer.
+3. **Save** keeps the settings. **Cancel** or Back discards changes. **Reset** previews the original settings until you save.
+4. Use **Remove terminal wallpaper** to clear the background image. Grain can also be used on a solid background.
+
+The sliders affect the surfaces behind the controls. Key labels, terminal text and inline images keep their original opacity. At high transparency, text underneath the sessions panel can be distracting. Reduce its transparency for better contrast.
 
 The saved image was still visible after closing and reopening Termux on the clean emulator. The wallpaper renders directly in Termux. [Validation details](docs/VALIDATION.md)
 

@@ -29,11 +29,14 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 | Pruebas realizadas | Instalación limpia en Pixel 9 con GrapheneOS (ARM64) y en emulador Android 16 x86_64. Actualización RC1 → RC2 verificada en x86_64. El APK firmado de RC3 se instaló sobre RC2 y abrió en x86_64 con su SHA-256 verificado. |
 | Versión preliminar | [Descarga RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
 
-## 02 / Controles del fondo
+## 02 / Apariencia
 
 1. Mantén pulsada la terminal y elige **Set terminal wallpaper**.
-2. Selecciona una imagen local y usa **Wallpaper visibility** para ajustar la visibilidad detrás del texto.
-3. Para quitar el fondo guardado, usa **Remove terminal wallpaper**.
+2. Abre **Wallpaper & transparency** para ajustar la visibilidad del fondo, el grano, la transparencia de las teclas extra y la del panel de sesiones. Arrastra un control para ver el efecto. Activa **Preview sessions panel** para mostrar el panel.
+3. **Save** guarda los ajustes. **Cancel** o Atrás descartan los cambios. **Reset** muestra los valores iniciales hasta que decidas guardarlos.
+4. Usa **Remove terminal wallpaper** para quitar la imagen. El grano también funciona sobre un fondo de color sólido.
+
+Las letras, las teclas y las imágenes de la terminal conservan su opacidad. Si el texto detrás del panel dificulta la lectura, reduce la transparencia de las sesiones.
 
 El fondo persistió al cerrar y volver a abrir Termux en el emulador. La app dibuja el fondo directamente en la terminal. [Detalle de las pruebas](docs/VALIDATION.md)
 
