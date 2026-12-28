@@ -4,9 +4,11 @@
 
 Abre una sesión local nueva, mantén OPS Terminal en primer plano y ejecuta `hypr`. Si tienes una sola sesión, toca **+** dos veces. En Dwindle, el panel principal queda arriba en vertical y a la izquierda en horizontal. Toca un panel pequeño y ejecuta `hypr status`. Solo ese panel debería mostrar `OPS · dwindle`.
 
-<p align="center"><img src="../assets/hypr-portrait.png" width="310" alt="Simulación de tres paneles en vertical con la barra de Dwindle"></p>
+| Moto · Dos sesiones | Simulación · Tres sesiones |
+| :---: | :---: |
+| <img src="../assets/hd10-moto-dwindle.webp" width="246" alt="Dwindle en el Moto con dos terminales, el espacio 3 activo y el panel superior seleccionado"> | <img src="../assets/hypr-portrait.png" width="273" alt="Simulación de tres terminales con el tema Hypr Aurora"> |
 
-*Vista simulada con texto de ejemplo. [Ver en horizontal](../assets/hypr-dwindle.png).*
+En la captura del Moto, el número **3** indica el espacio de trabajo. El borde de color y el cursor señalan el panel activo. Con dos sesiones, toca **+** una vez para añadir una tercera. Si hay espacio, Dwindle divide el panel inferior en dos. [Vista horizontal simulada](../assets/hypr-dwindle.png)
 
 Los paneles funcionan dentro de la aplicación sin root, servidor Wayland ni permisos adicionales. La primera vez se abre el modo clásico. También puedes abrir el panel lateral de sesiones, elegir **Tiles & themes**, marcar **Enable tiled workspace** y pulsar **Save**.
 

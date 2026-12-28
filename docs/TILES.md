@@ -4,9 +4,11 @@
 
 Run `hypr` in a fresh local shell with OPS Terminal visible. Starting with one shell, tap **+** twice. In Dwindle, the main pane sits above two smaller panes in portrait and to their left in landscape. Tap a smaller pane and run `hypr status`. Only that pane should print `OPS · dwindle`.
 
-<p align="center"><img src="../assets/hypr-portrait.png" width="310" alt="Simulated portrait view with the Dwindle toolbar and three shells"></p>
+| Moto · Two sessions | Simulation · Three sessions |
+| :---: | :---: |
+| <img src="../assets/hd10-moto-dwindle.webp" width="246" alt="Dwindle on a Moto with two terminals, workspace 3 selected and the upper pane focused"> | <img src="../assets/hypr-portrait.png" width="273" alt="Simulated three-pane Dwindle layout in Hypr Aurora"> |
 
-*Host-rendered preview using sample text. [View landscape](../assets/hypr-dwindle.png).*
+In the Moto screenshot, **3** is the workspace number. The colored border and cursor identify the focused pane. With two shells open, tap **+** once to add a third. If there is room, Dwindle splits the lower pane in two. [Simulated landscape view](../assets/hypr-dwindle.png)
 
 Tiling is optional and runs inside OPS Terminal. It needs no root, Wayland server or additional Android permission. Classic mode is the first-launch default. To turn on tiling without a command, open the session drawer, choose **Tiles & themes**, check **Enable tiled workspace**, then **Save**.
 

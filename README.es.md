@@ -18,14 +18,28 @@
 
 Organiza tus sesiones en **tres espacios de trabajo**, elige entre **cinco diseños** y personaliza **siete temas**. La primera vez se abre el modo clásico. Los paneles funcionan dentro de la aplicación Android sin root ni un escritorio adicional.
 
-![Vista horizontal de HD10 con una terminal a la izquierda y dos a la derecha](assets/hypr-dwindle.png)
-
-*Simulación de Dwindle con datos de ejemplo y el tema Hypr Aurora.* [Vista vertical](assets/hypr-portrait.png)
-
-1. En una sesión local nueva, ejecuta `hypr`. Si tienes una sola sesión, toca **+** dos veces.
-2. Toca un panel para seleccionarlo. Mantén pulsado **2** para mover esa sesión al espacio 2. Toca **1** para volver.
-3. Toca la montaña o ejecuta `hypr style` para cambiar los colores, el espaciado y la opacidad. Pulsa **Save** para aplicar los cambios.
-4. Ejecuta `hypr off` para volver al modo clásico. Las demás sesiones siguen abiertas.
+<table>
+<tr>
+  <th width="32%">Moto · Captura real</th>
+  <th width="68%">Vista horizontal simulada</th>
+</tr>
+<tr>
+  <td align="center">
+    <a href="assets/hd10-moto-dwindle.webp"><img src="assets/hd10-moto-dwindle.webp" width="240" alt="Dwindle en el Moto con dos terminales, el espacio 3 activo y el panel superior seleccionado"></a>
+  </td>
+  <td>
+    <a href="assets/hypr-dwindle.png"><img src="assets/hypr-dwindle.png" width="530" alt="Simulación de tres terminales con el tema Hypr Aurora"></a>
+    <p><strong>Primeros pasos</strong></p>
+    <ol>
+      <li>En una sesión local nueva, ejecuta <code>hypr</code>. Si tienes una sola sesión, toca <strong>+</strong> dos veces.</li>
+      <li>Toca un panel para seleccionarlo. Mantén pulsado <strong>2</strong> para mover esa sesión al espacio 2. Toca <strong>1</strong> para volver.</li>
+      <li>Toca la montaña o ejecuta <code>hypr style</code> para cambiar los colores, el espaciado y la opacidad. Pulsa <strong>Save</strong> para aplicar los cambios.</li>
+      <li>Ejecuta <code>hypr off</code> para volver al modo clásico. Las demás sesiones siguen abiertas.</li>
+    </ol>
+    <a href="assets/hypr-portrait.png">Ver la simulación vertical con tres paneles</a>
+  </td>
+</tr>
+</table>
 
 [Controles y atajos de teclado](docs/TILES.es.md#controles) · [Códigos de tema](docs/TILES.es.md#temas) · [Estado de las pruebas](docs/VALIDATION.md#hd10)
 

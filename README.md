@@ -18,14 +18,28 @@
 
 Arrange live shells across **three workspaces**, choose from **five layouts**, and customize **seven themes**. Classic mode is the default on first use. Tiling runs inside the Android app without root or a separate desktop.
 
-![HD10 landscape preview with one focused terminal on the left and two stacked on the right](assets/hypr-dwindle.png)
-
-*Simulated Dwindle preview with sample output and the Hypr Aurora theme.* [Portrait preview](assets/hypr-portrait.png)
-
-1. In a new local shell, run `hypr`. Starting with one shell, tap **+** twice.
-2. Tap a pane to focus it. Hold **2** to move that shell to workspace 2. Tap **1** to return.
-3. Tap the mountain or run `hypr style` to change colors, spacing and opacity. Select **Save** to apply.
-4. Run `hypr off` to return to classic mode. The other shells stay open.
+<table>
+<tr>
+  <th width="32%">Moto · Device screenshot</th>
+  <th width="68%">Simulated landscape preview</th>
+</tr>
+<tr>
+  <td align="center">
+    <a href="assets/hd10-moto-dwindle.webp"><img src="assets/hd10-moto-dwindle.webp" width="240" alt="Dwindle on a Moto with two terminals, workspace 3 selected and the upper pane focused"></a>
+  </td>
+  <td>
+    <a href="assets/hypr-dwindle.png"><img src="assets/hypr-dwindle.png" width="530" alt="Simulated three-pane Dwindle layout in Hypr Aurora"></a>
+    <p><strong>Quick start</strong></p>
+    <ol>
+      <li>In a new local shell, run <code>hypr</code>. Starting with one shell, tap <strong>+</strong> twice.</li>
+      <li>Tap a pane to focus it. Hold <strong>2</strong> to move that shell to workspace 2. Tap <strong>1</strong> to return.</li>
+      <li>Tap the mountain or run <code>hypr style</code> to change colors, spacing and opacity. Select <strong>Save</strong> to apply.</li>
+      <li>Run <code>hypr off</code> to return to classic mode. The other shells stay open.</li>
+    </ol>
+    <a href="assets/hypr-portrait.png">View the simulated three-pane portrait layout</a>
+  </td>
+</tr>
+</table>
 
 [Touch controls and keyboard shortcuts](docs/TILES.md#controls) · [Theme codes](docs/TILES.md#themes) · [Testing status](docs/VALIDATION.md#hd10)
 
