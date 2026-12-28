@@ -1,10 +1,16 @@
-# OPS Terminal HD10 · Hypr Aurora
+# Hypr Shell · HD10
 
-This optional workspace arranges native terminal sessions inside the app. It does not replace the Android launcher or run a Wayland compositor. It needs no extra permissions or root.
+[Español](TILES.es.md) · [Controls](#controls) · [Keyboard](#keyboard) · [Themes](#themes) · [Hardware checks](#hardware-checks)
 
-## 1. Use the shell command
+Run `hypr` in a fresh local shell with OPS Terminal visible. Starting with one shell, tap **+** twice. In Dwindle, the main pane sits above two smaller panes in portrait and to their left in landscape. Tap a smaller pane and run `hypr status`. Only that pane should print `OPS · dwindle`.
 
-Open a new local login shell in the full HD10 Hypr Shell build and keep the activity visible. Run **hypr** to enable tiling with the saved layout. A fresh setup uses Dwindle and Hypr Aurora. **hypr off** returns to classic without closing any shell. With only one session, use **+** twice for three panes. No extra sessions start automatically.
+<p align="center"><img src="../assets/hypr-portrait.png" width="310" alt="Simulated portrait view with the Dwindle toolbar and three shells"></p>
+
+*Host-rendered preview using sample text. [View landscape](../assets/hypr-dwindle.png).*
+
+Tiling is optional and runs inside OPS Terminal. It needs no root, Wayland server or additional Android permission. Classic mode is the first-launch default. To turn on tiling without a command, open the session drawer, choose **Tiles & themes**, check **Enable tiled workspace**, then **Save**.
+
+## Commands
 
 | Command | Effect |
 | --- | --- |
@@ -20,43 +26,81 @@ The app puts its own client in the private files directory under `.ops-hypr-v1/b
 
 The client waits about three seconds for an acknowledgement and never retries a change automatically. A timeout means delivery is unconfirmed. Check `hypr status` with the app in front. Other app menus can block changes. If needed, use the native drawer.
 
-## 2. Open the workspace
+## Controls
 
-The full app still starts in classic mode. Open the session drawer, tap **Tiles & themes**, check **Enable tiled workspace**, choose **Dwindle** and **Hypr Aurora**, then save. Add two shells with **+** if you have only one. In portrait, a generous top pane sits above two smaller ones. Landscape puts the large pane on the left. Existing sessions keep their own shell profiles.
+A **session** is one running terminal. A **pane** displays it. A **workspace** groups sessions, and a **page** shows the ones that currently fit. The focused pane has the colored border and receives keyboard input, extra keys, scrolling and selection. The other panes still show live output.
 
-The previously distributed separate Moto lab starts three interactive Android test shells on its first workspace. The login time is a snapshot. Each pane accepts shell commands. A terminal may show a standard system prompt if its shell skips the lab startup file. The test app uses its own storage and settings.
+| Target | Tap | Hold or drag |
+| --- | --- | --- |
+| Mountain | Open **Tiles & themes**. | |
+| Another number, 1–3 | Switch workspaces. An empty workspace starts one shell. A dot marks a background workspace with sessions. | Hold a different number to move the focused session there and follow it. |
+| Current number | Advance a page or cycle through panes if they all fit. | |
+| Center layout button | Choose a layout. | Hold for **Window actions** to advance, swap, zoom or open themes. |
+| **+** | Start a new shell on this workspace, up to the app session limit. | |
+| Opposing arrows **⇄** | Swap the focused pane with the first on this page. If the first is focused, swap with the second. | |
+| Four corners | Zoom the focused pane. Tap again to return. | |
+| Inactive pane | Focus it. Tap inside again to request the keyboard. | |
+| Active title | Zoom or restore. | Swipe a non-floating title horizontally to navigate pages or panes. |
+| Three-dot grip | | Drag the first tiled pane's grip to adjust the split. In Float, drag the floating title to move it or its grip to resize it. |
 
-## 3. Controls
+| Layout | Arrangement | Maximum visible per page |
+| --- | --- | --- |
+| `hypr dwindle` | Alternate split directions as panes are added. | 4 |
+| `hypr master` | One main pane with two smaller panes in the remaining space. | 3 |
+| `hypr stack` | One above the other. | 2 |
+| `hypr columns` | Side by side. | 2 |
+| `hypr float` | A movable pane over a full-size terminal. | 2 |
 
-| Control | Action |
+The keyboard, font size and available space can reduce these counts. Hide the keyboard to get more room. Resizing a terminal can reflow text and require an inline image redraw. Groups can follow sessions that survive activity recreation. Relaunching the app cannot restore a shell that has ended.
+
+## Keyboard
+
+The on-screen **CTRL** and **ALT** keys modify input for the focused shell. For example, **Ctrl+A** moves to the start of the line in standard Bash editing. Use the top bar for workspace controls.
+
+On a physical keyboard with hardware shortcuts enabled, hold **Ctrl+Alt** and press a key below. These shortcuts follow the app's session list, which can cross workspace boundaries. The number keys here select sessions. The numbers on the toolbar select workspaces.
+
+| Key with Ctrl+Alt | Action |
 | --- | --- |
-| Mountain at the top left | Open **Tiles & themes**. |
-| **1**, **2**, **3** | Switch workspaces. Tapping an empty workspace starts one shell. A small dot marks an occupied background workspace. |
-| Hold another number | Move the focused shell to that workspace and follow it. |
-| Tap the current number | Go to the next page, or the next pane when all panes fit. |
-| Center layout button | Choose Stack, Columns, Master, Dwindle or Float. Hold for a labeled window menu. |
-| Plus | Add a shell on the current workspace, up to the host session limit. |
-| Opposing arrows | Swap the focused pane with the first. If it is already first, swap with the second. |
-| Four corners | Zoom the focused pane. Tap again to restore the layout. The active title also toggles zoom. |
-| Inactive pane | Focus its terminal. Tap inside again to raise the soft keyboard. |
-| Three dots on the top pane | Drag to adjust the split and release to commit. |
-| Floating title | Drag to move. Drag its three dots to resize. |
+| **C** | Create a shell. |
+| **N** or **↓** / **P** or **↑** | Next / previous session. |
+| **1–9** | Select a session by number. |
+| **R** | Rename this session. |
+| **→** / **←** | Open / close the session drawer. |
+| **K** / **M** | Toggle the soft keyboard / open the context menu. |
+| **+** / **−** | Increase / decrease font size. |
+| **U** / **V** | Select a URL / paste into the shell. |
 
-The active pane owns the keyboard, scrolling and text selection. Other panes show live buffers. Sessions are grouped by handle. Numbered groups are independent of how many panes fit on one page. Titles can be swiped to change pages. If the screen is very short, dismiss the keyboard to reach the top bar. Resizing a PTY can reflow text and may require an inline image redraw.
+HD10 provides layout selection through the bar and the `hypr` command. Moving, swapping and zooming panes use the touch controls above. Desktop Hyprland Super-key bindings are not included.
 
-When the OS recreates the full activity, saved groups refer only to surviving sessions. A fresh launch after process death cannot restore terminated shells. In the lab, closing the activity ends its own test shells.
+## Themes
 
-## 4. Style and recovery
+Run `hypr style` or tap the mountain. Tap the current theme name, choose a preset and adjust **Gap**, **Corners**, **Focused background** and **Other backgrounds**. **Save** applies the draft. **Cancel** discards it. In classic mode, also check **Enable tiled workspace** to show the theme.
 
-Hypr Aurora uses a mint-to-violet focus border, dark translucent panes, and an original moonlit landscape when no personal wallpaper is loaded. In the full app your loaded wallpaper takes precedence. Explicit ANSI colors are preserved. Other presets include BlackArch Red, Stealth Amber, Cyberpunk, Matrix, OLED Black and Glacier. Changes stay in the editor until saved. The short transition can be disabled.
+Hypr Aurora uses a mint-to-violet border and a moonlit landscape. A personal wallpaper takes precedence. Themes set default text, pane and cursor colors. Applications can still specify their own ANSI colors.
 
-The **Theme code** dialog copies or accepts a bounded OPS1 palette and size code. It contains no shell history, file paths, wallpaper or commands. The Aurora preset is `OPS1:58F5D5:EBF6FF:080E1D:9:13:56:70`.
+| Preset | Copyable theme code |
+| --- | --- |
+| BlackArch Red | `OPS1:FF4958:F1EDF0:100C10:7:10:62:78` |
+| Stealth Amber | `OPS1:FFBD48:FFE8B4:120F08:5:4:76:88` |
+| Cyberpunk | `OPS1:FA70D6:91F4FF:170D28:8:14:65:83` |
+| Matrix | `OPS1:53EF8E:A2F9B6:031108:4:2:76:84` |
+| OLED Black | `OPS1:F0F0F0:FFFFFF:000000:2:0:100:100` |
+| Glacier | `OPS1:63DBFF:D4EFFF:061520:8:12:66:83` |
+| Hypr Aurora | `OPS1:58F5D5:EBF6FF:080E1D:9:13:56:70` |
 
-To return to classic mode, tap the mountain, clear **Enable tiled workspace** and save. The full app keeps the session drawer. In the lab, use the classic header or long-press the terminal to reopen the editor.
+For custom colors, select **Theme code**, replace the code, tap **Use theme**, then **Save**. **Copy** exports the current draft. Paste codes in the editor, outside the shell. Each code has seven fields after `OPS1`, separated by colons.
 
-## 5. Hardware checks
+| Fields in order | Values |
+| --- | --- |
+| 1–3 | Accent and cursor, default text, pane background. Use six hexadecimal RGB digits each, without `#`. |
+| 4–5 | Gap in dp (0–20), corner radius in dp (0–24). |
+| 6–7 | Focused and other pane background opacity (0–100 percent). |
 
-1. In the full build, verify `hypr status`, `hypr`, `hypr float`, `hypr off` and `hypr` again. Verify the saved layout, current pane and running sessions. Enter `pwd` in one lower pane and verify only that pane receives it. Zoom, restore and swap. The output should follow the same shell.
-2. Hold **2** to move the focused shell. Return to **1**, then **2**. Verify focus, scrollback and keyboard routing. Rotate and try Float.
-3. Save a theme, reopen the editor, change a setting and cancel. Confirm the saved theme remains. Try closing a disposable shell. Siblings on the same desk take priority.
-4. The full app also needs separate hardware validation of its session service, saved wallpaper, inline images, extra keys, keyboard composition, memory use and companion apps before an everyday upgrade.
+Example for a red border, pale text and a matte black background is `OPS1:FF4958:F1EDF0:000000:6:10:100:100`. The codes contain only the listed appearance fields. Layout, animation, split, floating size and wallpaper stay separate.
+
+## Hardware checks
+
+1. Run `hypr dwindle` and start three shells. Run `tty` in each to check for separate terminals. Verify input, zoom, restore, swap and the split grip.
+2. Hold **2** to move one session, switch back to **1** and return to **2**. Check scrollback and keyboard focus. Rotate and try `hypr float` with two shells on the same workspace.
+3. Save a preset. Open the editor again, pick a different color and cancel. Check that the saved theme survives rotation and reopening.
+4. Run `hypr off`, then `hypr`. Verify the same shells and saved layout. Check the personal wallpaper, inline images, extra keys, composition, physical shortcuts and companion apps. See [current results](VALIDATION.md#hd10).
