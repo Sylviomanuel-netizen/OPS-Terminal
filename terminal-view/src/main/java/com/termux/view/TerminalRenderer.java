@@ -58,17 +58,56 @@ public final class TerminalRenderer {
         }
     }
 
+    // A display overlay. Keep each terminal's real color palette intact.
+    private int[] workspaceColors;
+    private int paneInk, paneBackground, paneCursor;
+
+    public void setPaneColors(int ink, int background, int cursor) {
+        if (ink == 0) {
+            workspaceColors = null;
+            return;
+        }
+        if (workspaceColors == null) workspaceColors = new int[TextStyle.NUM_INDEXED_COLORS];
+        paneInk = ink;
+        paneBackground = background;
+        paneCursor = cursor;
+    }
+
+    public int rowsForHeight(int height) {
+        return Math.max(4, (height - mFontLineSpacingAndAscent) / mFontLineSpacing);
+    }
+
+    public int columnsForWidth(int width) {
+        return Math.max(4, (int)(width / mFontWidth));
+    }
+
+    public void renderPreview(TerminalEmulator emulator, Canvas canvas) {
+        draw(emulator, canvas, 0, -1, -1, -1, -1, false);
+    }
+
     /** Render the terminal to a canvas with at a specified row scroll, and an optional rectangular selection. */
     public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
                              int selectionY1, int selectionY2, int selectionX1, int selectionX2) {
+        draw(mEmulator, canvas, topRow, selectionY1, selectionY2, selectionX1, selectionX2, true);
+    }
+
+    private void draw(TerminalEmulator mEmulator, Canvas canvas, int topRow,
+                      int selectionY1, int selectionY2, int selectionX1, int selectionX2, boolean focused) {
         final boolean reverseVideo = mEmulator.isReverseVideo();
         final int endRow = topRow + mEmulator.mRows;
         final int columns = mEmulator.mColumns;
         final int cursorCol = mEmulator.getCursorCol();
         final int cursorRow = mEmulator.getCursorRow();
-        final boolean cursorVisible = mEmulator.shouldCursorBeVisible();
+        final boolean cursorVisible = focused && mEmulator.shouldCursorBeVisible();
         final TerminalBuffer screen = mEmulator.getScreen();
-        final int[] palette = mEmulator.mColors.mCurrentColors;
+        int[] palette = mEmulator.mColors.mCurrentColors;
+        if (workspaceColors != null) {
+            System.arraycopy(palette, 0, workspaceColors, 0, palette.length);
+            palette = workspaceColors;
+            palette[TextStyle.COLOR_INDEX_FOREGROUND] = paneInk;
+            palette[TextStyle.COLOR_INDEX_BACKGROUND] = paneBackground;
+            palette[TextStyle.COLOR_INDEX_CURSOR] = paneCursor;
+        }
         final int cursorShape = mEmulator.getCursorStyle();
 
         if (reverseVideo)
@@ -122,7 +161,7 @@ public final class TerminalRenderer {
                     } else {
                         final int columnWidthSinceLastRun = column - lastRunStartColumn;
                         final int charsSinceLastRun = currentCharIndex - lastRunStartIndex;
-                        int cursorColor = lastRunInsideCursor ? mEmulator.mColors.mCurrentColors[TextStyle.COLOR_INDEX_CURSOR] : 0;
+                        int cursorColor = lastRunInsideCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0;
                         boolean invertCursorTextColor = false;
                         if (lastRunInsideCursor && cursorShape == TerminalEmulator.TERMINAL_CURSOR_STYLE_BLOCK) {
                             invertCursorTextColor = true;
@@ -151,7 +190,7 @@ public final class TerminalRenderer {
 
             final int columnWidthSinceLastRun = columns - lastRunStartColumn;
             final int charsSinceLastRun = currentCharIndex - lastRunStartIndex;
-            int cursorColor = lastRunInsideCursor ? mEmulator.mColors.mCurrentColors[TextStyle.COLOR_INDEX_CURSOR] : 0;
+            int cursorColor = lastRunInsideCursor ? palette[TextStyle.COLOR_INDEX_CURSOR] : 0;
             boolean invertCursorTextColor = false;
             if (lastRunInsideCursor && cursorShape == TerminalEmulator.TERMINAL_CURSOR_STYLE_BLOCK) {
                 invertCursorTextColor = true;

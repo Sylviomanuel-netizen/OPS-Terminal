@@ -14,6 +14,8 @@
 
 [English](README.md) · [Validación](docs/VALIDATION.md) · [Hoja de ruta](ROADMAP.md) · [Perfil de BLACKARCH OPS](https://github.com/Sylviomanuel-netizen)
 
+**Vista previa HD10** · [Paneles y temas](docs/TILES.md) añade tres espacios de trabajo opcionales, paneles y siete temas. Usa `hypr` o `hypr off` en una sesión local nueva. Esta rama está en pruebas.
+
 Fork independiente basado en [Termux 0.118.3](https://github.com/termux/termux-app/releases/tag/v0.118.3), mantenido y firmado por BLACKARCH OPS. Esta es una versión no oficial. Los proyectos Termux y BlackArch Linux son independientes de BLACKARCH OPS.
 
 El menú contextual permite elegir el fondo de la terminal, ajustar su visibilidad y retirarlo.

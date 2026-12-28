@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/inline-hd
+      - feature/hd10-tiles
       - main
   workflow_dispatch:
 
@@ -45,12 +46,12 @@ jobs:
           sdk_tools="$ANDROID_HOME/build-tools/30.0.2"
           apk="app/build/outputs/apk/release/termux-app_release_universal.apk"
           output="$RUNNER_TEMP/ops-terminal-hd"
-          unsigned="ops-terminal-2.0.0-hd.1-unsigned.apk"
-          source="ops-terminal-2.0.0-hd.1-source.tar.gz"
+          unsigned="ops-terminal-2.0.0-hd.2-unsigned.apk"
+          source="ops-terminal-2.0.0-hd.2-source.tar.gz"
           mkdir -- "$output"
 
           "$sdk_tools/aapt" dump badging "$apk" > "$output/android-badging.txt"
-          grep -Eq "^package: name='com\.termux' versionCode='1005' versionName='2\.0\.0-hd\.1'" "$output/android-badging.txt"
+          grep -Eq "^package: name='com\.termux' versionCode='1006' versionName='2\.0\.0-hd\.2'" "$output/android-badging.txt"
           grep -Fxq "application-label:'OPS TERMINAL'" "$output/android-badging.txt"
           if grep -Eq '^application-(debuggable|testOnly)' "$output/android-badging.txt"; then
             echo "Candidate must be a non-debuggable release APK" >&2
@@ -61,7 +62,7 @@ jobs:
             exit 1
           fi
 
-          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.1/ "$GITHUB_SHA" |
+          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.2/ "$GITHUB_SHA" |
             gzip -n > "$output/$source"
           install -m 0644 "$apk" "$output/$unsigned"
 

@@ -3,7 +3,7 @@
 set -euo pipefail
 die() { printf 'ops-img: %s\n' "$1" >&2; exit 2; }
 [[ $# == 1 || $# == 2 ]] || die 'usage: bash ops-img FILE [width, e.g. 80% or 640px]'
-[[ ${TERMUX_VERSION-} =~ ^2[.]0[.]0-hd[.]1([+][0-9a-f]{7,40})?$ ]] || die 'open a new shell in the OPS-Terminal HD preview first'
+[[ ${TERMUX_VERSION-} =~ ^2[.]0[.]0-hd[.][12]([+][0-9a-f]{7,40})?$ ]] || die 'open a new shell in the OPS-Terminal HD preview first'
 [[ -z ${TMUX-} && -z ${STY-} ]] || die 'use a direct OPS-Terminal shell outside tmux or screen'
 [[ -t 1 ]] || die 'stdout must be a terminal'
 width=${2-100%}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ops_desk_switch">Workspace %1$d · hold to move the focused shell</string>
+    <string name="ops_desk_empty">Open a shell in workspace %1$d · hold to move the focused shell</string>
+    <string name="ops_windows">Window actions</string>
+    <string name="ops_next">Next page or pane</string>
+    <string name="ops_tiles">Tiles &amp; themes</string>
+    <string name="ops_enable">Enable tiled workspace</string>
+    <string name="ops_motion">Animate workspace changes</string>
+    <string name="ops_page">Page</string>
+    <string name="ops_page_count">%1$d/%2$d</string>
+    <string name="ops_layout">Layout</string>
+    <string name="ops_theme">Theme</string>
+    <string name="ops_add">＋</string>
+    <string name="ops_new_session">Add a terminal session</string>
+    <string name="ops_add_hint">Tap ＋ to open a second shell.</string>
+    <string name="ops_swap">Swap</string>
+    <string name="ops_zoom">Zoom</string>
+    <string name="ops_restore">Tiles</string>
+    <string name="ops_style">Style</string>
+    <string name="ops_shell">Shell</string>
+    <string name="ops_tile_help">Tap the mountain for themes. Tap a number to switch workspaces or open a shell there. Hold a number to move the focused shell. Tap the active number to cycle pages. Drag the grip to resize or the floating title to move. Hold the layout button for window actions. In a new local shell, run hypr to enable tiles or hypr off for classic mode.</string>
+    <string name="ops_tile_preview">❯  echo OPS\nOPS</string>
+    <string name="ops_gap">Gap</string>
+    <string name="ops_radius">Corners</string>
+    <string name="ops_active">Focused background</string>
+    <string name="ops_inactive">Other backgrounds</string>
+    <string name="ops_split">First pane</string>
+    <string name="ops_float">Floating size</string>
+    <string name="ops_dp">%1$s · %2$d dp</string>
+    <string name="ops_transfer">Theme code</string>
+    <string name="ops_transfer_hint">Copy this theme or paste a saved OPS1 code. Only colors, gaps, corners and opacity are included.</string>
+    <string name="ops_bad_code">Invalid OPS1 theme code</string>
+    <string name="ops_use">Use theme</string>
+    <string name="ops_copy">Copy</string>
+    <string-array name="ops_layouts">
+        <item>Stack</item><item>Columns</item><item>Master</item><item>Dwindle</item><item>Float</item>
+    </string-array>
+    <string-array name="ops_presets">
+        <item>BlackArch Red</item><item>Stealth Amber</item><item>Cyberpunk</item>
+        <item>Matrix</item><item>OLED Black</item><item>Glacier</item><item>Hypr Aurora</item>
+    </string-array>
+</resources>

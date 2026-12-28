@@ -14,6 +14,8 @@
 
 [Español](README.es.md) · [Validation](docs/VALIDATION.md) · [Roadmap](ROADMAP.md) · [BLACKARCH OPS profile](https://github.com/Sylviomanuel-netizen)
 
+**HD10 preview** · [Tiles & themes](docs/TILES.md) adds three optional workspaces, native terminal panes and seven presets. Run `hypr` or `hypr off` in a new local login shell. This branch is under test.
+
 An independent fork based on [Termux 0.118.3](https://github.com/termux/termux-app/releases/tag/v0.118.3), maintained and signed by BLACKARCH OPS. This is an unofficial release. The Termux and BlackArch Linux projects are separate from BLACKARCH OPS.
 
 Set, adjust, or remove the terminal wallpaper from the context menu.

@@ -57,24 +57,37 @@ public final class TerminalView extends View {
     public TerminalRenderer mRenderer;
     private final TerminalBackdrop mBackdrop = new TerminalBackdrop();
 
+    private boolean workspaceBackdrop;
+    private int inputGeneration;
+
+    public void setWorkspaceBackdrop(boolean enabled) {
+        workspaceBackdrop = enabled;
+        invalidate();
+    }
+
+    private void refreshBackdrop() {
+        if (workspaceBackdrop && getParent() instanceof View) ((View) getParent()).invalidate();
+        invalidate();
+    }
+
     public void setTerminalWallpaperVisibility(int percent) {
         mBackdrop.setVisibilityPercent(percent);
-        invalidate();
+        refreshBackdrop();
     }
 
     public void setTerminalWallpaperOpacity(int percent) {
         mBackdrop.setOpacityPercent(percent);
-        invalidate();
+        refreshBackdrop();
     }
 
     public void setTerminalWallpaper(Bitmap bitmap) {
         mBackdrop.setImage(bitmap);
-        invalidate();
+        refreshBackdrop();
     }
 
     public void setTerminalGrain(int percent) {
         mBackdrop.setGrainPercent(percent);
-        invalidate();
+        refreshBackdrop();
     }
 
     /** Attach to the common parent when the wallpaper should continue behind the extra keys. */
@@ -220,6 +233,7 @@ public final class TerminalView extends View {
                 // Do not start scrolling until last fling has been taken care of:
                 if (!mScroller.isFinished()) return true;
 
+                final int flingGeneration = inputGeneration;
                 final boolean mouseTrackingAtStartOfFling = mEmulator.isMouseTrackingActive();
                 float SCALE = 0.25f;
                 if (mouseTrackingAtStartOfFling) {
@@ -233,7 +247,7 @@ public final class TerminalView extends View {
 
                     @Override
                     public void run() {
-                        if (mouseTrackingAtStartOfFling != mEmulator.isMouseTrackingActive()) {
+                        if (flingGeneration != inputGeneration || mEmulator == null || mouseTrackingAtStartOfFling != mEmulator.isMouseTrackingActive()) {
                             mScroller.abortAnimation();
                             return;
                         }
@@ -309,14 +323,29 @@ public final class TerminalView extends View {
      * @param session The {@link TerminalSession} this view will be displaying.
      */
     public boolean attachSession(TerminalSession session) {
+        return attachSession(session, getWidth(), getHeight());
+    }
+
+    /** Resize directly to the new pane to avoid an unnecessary terminal reflow. */
+    public boolean attachSession(TerminalSession session, int width, int height) {
         if (session == mTermSession) return false;
+        if (isSelectingText()) stopTextSelectionMode();
+        if (workspaceBackdrop) {
+            inputGeneration++;
+            mScroller.forceFinished(true);
+        }
         mTopRow = 0;
 
         mTermSession = session;
         mEmulator = null;
         mCombiningAccent = 0;
 
-        updateSize();
+        updateSize(width, height);
+        if (workspaceBackdrop && hasFocus()) {
+            android.view.inputmethod.InputMethodManager ime = (android.view.inputmethod.InputMethodManager)
+                getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (ime != null) ime.restartInput(this);
+        }
 
         // Wait with enabling the scrollbar until we have a terminal to get scroll position from.
         setVerticalScrollBarEnabled(true);
@@ -359,10 +388,15 @@ public final class TerminalView extends View {
         // keyboard on Android TV (see https://github.com/termux/termux-app/issues/221).
         outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN;
 
+        final int owner = inputGeneration;
         return new BaseInputConnection(this, true) {
+            @Override public boolean sendKeyEvent(KeyEvent event) {
+                return owner == inputGeneration && super.sendKeyEvent(event);
+            }
 
             @Override
             public boolean finishComposingText() {
+                if (owner != inputGeneration) return false;
                 if (TERMINAL_VIEW_KEY_LOGGING_ENABLED) mClient.logInfo(LOG_TAG, "IME: finishComposingText()");
                 super.finishComposingText();
 
@@ -373,6 +407,7 @@ public final class TerminalView extends View {
 
             @Override
             public boolean commitText(CharSequence text, int newCursorPosition) {
+                if (owner != inputGeneration) return false;
                 if (TERMINAL_VIEW_KEY_LOGGING_ENABLED) {
                     mClient.logInfo(LOG_TAG, "IME: commitText(\"" + text + "\", " + newCursorPosition + ")");
                 }
@@ -388,6 +423,7 @@ public final class TerminalView extends View {
 
             @Override
             public boolean deleteSurroundingText(int leftLength, int rightLength) {
+                if (owner != inputGeneration) return false;
                 if (TERMINAL_VIEW_KEY_LOGGING_ENABLED) {
                     mClient.logInfo(LOG_TAG, "IME: deleteSurroundingText(" + leftLength + ", " + rightLength + ")");
                 }
@@ -400,7 +436,7 @@ public final class TerminalView extends View {
             void sendTextToTerminal(CharSequence text) {
                 stopTextSelectionMode();
                 final int textLengthInChars = text.length();
-                for (int i = 0; i < textLengthInChars; i++) {
+                for (int i = 0; i < textLengthInChars && owner == inputGeneration; i++) {
                     char firstChar = text.charAt(i);
                     int codePoint;
                     if (Character.isHighSurrogate(firstChar)) {
@@ -524,11 +560,13 @@ public final class TerminalView extends View {
      */
     public void setTextSize(int textSize) {
         mRenderer = new TerminalRenderer(textSize, mRenderer == null ? Typeface.MONOSPACE : mRenderer.mTypeface);
+        if (workspaceBackdrop) requestLayout();
         updateSize();
     }
 
     public void setTypeface(Typeface newTypeface) {
         mRenderer = new TerminalRenderer(mRenderer.mTextSize, newTypeface);
+        if (workspaceBackdrop) requestLayout();
         updateSize();
         invalidate();
     }
@@ -540,7 +578,7 @@ public final class TerminalView extends View {
 
     @Override
     public boolean isOpaque() {
-        return true;
+        return !workspaceBackdrop;
     }
 
     /**
@@ -988,13 +1026,15 @@ public final class TerminalView extends View {
 
     /** Check if the terminal size in rows and columns should be updated. */
     public void updateSize() {
-        int viewWidth = getWidth();
-        int viewHeight = getHeight();
+        updateSize(getWidth(), getHeight());
+    }
+
+    private void updateSize(int viewWidth, int viewHeight) {
         if (viewWidth == 0 || viewHeight == 0 || mTermSession == null) return;
 
         // Set to 80 and 24 if you want to enable vttest.
-        int newColumns = Math.max(4, (int) (viewWidth / mRenderer.mFontWidth));
-        int newRows = Math.max(4, (viewHeight - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing);
+        int newColumns = mRenderer.columnsForWidth(viewWidth);
+        int newRows = mRenderer.rowsForHeight(viewHeight);
 
         if (mEmulator == null || (newColumns != mEmulator.mColumns || newRows != mEmulator.mRows)) {
             mTermSession.updateSize(newColumns, newRows, (int) mRenderer.getFontWidth(), mRenderer.getFontLineSpacing());
@@ -1013,7 +1053,7 @@ public final class TerminalView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (mEmulator != null && mBackdrop.getCallback() == null) {
+        if (!workspaceBackdrop && mEmulator != null && mBackdrop.getCallback() == null) {
             mBackdrop.setBounds(0, 0, getWidth(), getHeight());
             mBackdrop.draw(canvas);
         }
