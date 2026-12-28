@@ -14,11 +14,40 @@
 
 [English](README.md) · [Validación](docs/VALIDATION.md) · [Hoja de ruta](ROADMAP.md) · [Perfil de BLACKARCH OPS](https://github.com/Sylviomanuel-netizen)
 
+## Hypr Shell · Vista previa del código HD10
+
+Organiza tus sesiones en **tres espacios de trabajo**, elige entre **cinco diseños** y personaliza **siete temas**. La primera vez se abre el modo clásico. Los paneles funcionan dentro de la aplicación Android sin root ni un escritorio adicional.
+
+<table>
+<tr>
+  <th width="32%">Moto · Captura real</th>
+  <th width="68%">Vista horizontal simulada</th>
+</tr>
+<tr>
+  <td align="center">
+    <a href="assets/hd10-moto-dwindle.webp"><img src="assets/hd10-moto-dwindle.webp" width="240" alt="Dwindle en el Moto con dos terminales, el espacio 3 activo y el panel superior seleccionado"></a>
+  </td>
+  <td>
+    <a href="assets/hypr-dwindle.png"><img src="assets/hypr-dwindle.png" width="530" alt="Simulación de tres terminales con el tema Hypr Aurora"></a>
+    <p><strong>Primeros pasos</strong></p>
+    <ol>
+      <li>En una sesión local nueva, ejecuta <code>hypr</code>. Si tienes una sola sesión, toca <strong>+</strong> dos veces.</li>
+      <li>Toca un panel para seleccionarlo. Mantén pulsado <strong>2</strong> para mover esa sesión al espacio 2. Toca <strong>1</strong> para volver.</li>
+      <li>Toca la montaña o ejecuta <code>hypr style</code> para cambiar los colores, el espaciado y la opacidad. Pulsa <strong>Save</strong> para aplicar los cambios.</li>
+      <li>Ejecuta <code>hypr off</code> para volver al modo clásico. Las demás sesiones siguen abiertas.</li>
+    </ol>
+    <a href="assets/hypr-portrait.png">Ver la simulación vertical con tres paneles</a>
+  </td>
+</tr>
+</table>
+
+[Controles y atajos de teclado](docs/TILES.es.md#controles) · [Códigos de tema](docs/TILES.es.md#temas) · [Estado de las pruebas](docs/VALIDATION.md#hd10)
+
 Fork independiente basado en [Termux 0.118.3](https://github.com/termux/termux-app/releases/tag/v0.118.3), mantenido y firmado por BLACKARCH OPS. Esta es una versión no oficial. Los proyectos Termux y BlackArch Linux son independientes de BLACKARCH OPS.
 
 El menú contextual permite elegir el fondo de la terminal, ajustar su visibilidad y retirarlo.
 
-**[Imágenes en la terminal y Neofetch](docs/INLINE-IMAGES.md#español)** · La versión HD de esta rama muestra fotos junto al texto y conserva el fondo de pantalla. Compila `2.0.0-hd.1` (1005) desde el código fuente para probarla. La descarga de RC3 corresponde a una versión anterior sin esta función.
+**[Imágenes en la terminal y Neofetch](docs/INLINE-IMAGES.md#español)** · La versión HD de esta rama muestra fotos junto al texto y conserva el fondo de pantalla. Compila `2.0.0-hd.2` (1006) desde el código fuente para probarla. La descarga de RC3 corresponde a una versión anterior sin esta función.
 
 **Actualizaciones** · La firma de los APK de depuración de GitHub puede cambiar entre compilaciones. Conserva tu instalación actual. Para actualizar desde una RC, usa el APK de lanzamiento firmado localmente con el certificado de las RC. El paquete HD sin firmar es para el mantenedor.
 
@@ -26,10 +55,10 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 
 | Campo | Detalles |
 |:---|:---|
-| Compilación de la función | H7, Termux Wallpaper 2.0 |
+| Código en pruebas | HD10 Hypr Shell · `2.0.0-hd.2` (1006) · [Pruebas](docs/VALIDATION.md#hd10) |
 | Base upstream | Termux `0.118.3`, paquete `com.termux`. El código de versión de RC1 es `1002`, el de RC2 es `1003` y el de RC3 es `1004`. |
-| Pruebas realizadas | Instalación limpia en Pixel 9 con GrapheneOS (ARM64) y en emulador Android 16 x86_64. Actualización RC1 → RC2 verificada en x86_64. El APK firmado de RC3 se instaló sobre RC2 y abrió en x86_64 con su SHA-256 verificado. |
-| Versión preliminar | [Descarga RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
+| Versiones anteriores con fondo nativo | Instalación limpia en Pixel 9 con GrapheneOS (ARM64) y en emulador Android 16 x86_64. Actualización RC1 → RC2 verificada en x86_64. El APK firmado de RC3 se instaló sobre RC2 y abrió en x86_64 con su SHA-256 verificado. |
+| Versión anterior sin Hypr Shell | [Descarga RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
 
 ## 02 / Apariencia
 
@@ -60,6 +89,6 @@ El APK probado se firmó por separado con el certificado del proyecto. El [regis
 
 ## 05 / Referencias y licencia
 
-BLACKARCH OPS incorporó y probó los cambios de wallpaper H7 en noviembre y diciembre de 2026. El proyecto upstream mantiene Termux y su ecosistema de paquetes. [Termux upstream](https://github.com/termux/termux-app) · [README original](README.upstream.md) · [BlackArch Android](https://github.com/Sylviomanuel-netizen/BlackArch-Android)
+BLACKARCH OPS incorporó controles de fondo, imágenes en línea y el espacio de trabajo Hypr Shell a esta versión. El proyecto upstream mantiene Termux y su ecosistema de paquetes. [Termux upstream](https://github.com/termux/termux-app) · [README original](README.upstream.md) · [BlackArch Android](https://github.com/Sylviomanuel-netizen/BlackArch-Android)
 
 El código de la app usa GPL-3.0-only con las excepciones de componentes documentadas upstream. [Avisos de licencia](LICENSE.md) · [Texto de la GPLv3](COPYING) · [Política de seguridad](SECURITY.md) · [Fuentes y licencias del bootstrap de RC2](docs/BOOTSTRAP-SOURCE-RC2.md)

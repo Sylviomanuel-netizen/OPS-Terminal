@@ -30,6 +30,8 @@ public final class TerminalBackdrop extends Drawable {
         updateBrightness();
     }
 
+    public boolean hasWallpaper() { return wallpaper != null; }
+
     void setImage(Bitmap bitmap) {
         wallpaper = bitmap;
         invalidateSelf();

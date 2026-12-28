@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/inline-hd
+      - feature/hd10-tiles
+      - feature/hd10-hypr-shell
       - main
   workflow_dispatch:
 
@@ -45,12 +47,12 @@ jobs:
           sdk_tools="$ANDROID_HOME/build-tools/30.0.2"
           apk="app/build/outputs/apk/release/termux-app_release_universal.apk"
           output="$RUNNER_TEMP/ops-terminal-hd"
-          unsigned="ops-terminal-2.0.0-hd.1-unsigned.apk"
-          source="ops-terminal-2.0.0-hd.1-source.tar.gz"
+          unsigned="ops-terminal-2.0.0-hd.2-unsigned.apk"
+          source="ops-terminal-2.0.0-hd.2-source.tar.gz"
           mkdir -- "$output"
 
           "$sdk_tools/aapt" dump badging "$apk" > "$output/android-badging.txt"
-          grep -Eq "^package: name='com\.termux' versionCode='1005' versionName='2\.0\.0-hd\.1'" "$output/android-badging.txt"
+          grep -Eq "^package: name='com\.termux' versionCode='1006' versionName='2\.0\.0-hd\.2'" "$output/android-badging.txt"
           grep -Fxq "application-label:'OPS TERMINAL'" "$output/android-badging.txt"
           if grep -Eq '^application-(debuggable|testOnly)' "$output/android-badging.txt"; then
             echo "Candidate must be a non-debuggable release APK" >&2
@@ -61,7 +63,22 @@ jobs:
             exit 1
           fi
 
-          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.1/ "$GITHUB_SHA" |
+          python3 - "$apk" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          import zipfile
+
+          expected = Path("app/src/main/res/raw/ops_hypr.sh").read_bytes()
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              if not expected or not any(
+                  entry.file_size == len(expected) and apk.read(entry) == expected
+                  for entry in apk.infolist()
+              ):
+                  raise SystemExit("Missing or altered hypr client")
+          print("Embedded hypr client matches the source")
+          PYTHON
+
+          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.2/ "$GITHUB_SHA" |
             gzip -n > "$output/$source"
           install -m 0644 "$apk" "$output/$unsigned"
 
@@ -73,6 +90,7 @@ jobs:
           sha256sum -c --strict UNSIGNED-SHA256SUMS
 
       - name: Save unsigned candidate and source
+        if: github.ref != 'refs/heads/feature/hd10-hypr-shell'
         uses: actions/upload-artifact@v4
         with:
           name: ops-terminal-hd-unsigned

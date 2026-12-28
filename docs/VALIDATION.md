@@ -1,5 +1,23 @@
 # Validation | Validación
 
+## HD10
+
+**Hypr Shell · `2.0.0-hd.2` (1006) · Source preview**. The results below cover the HD10 app code. The [Moto screenshot](../assets/hd10-moto-dwindle.webp) shows the app on a phone. The three-pane previews use simulated shell output.
+
+| Test | Result |
+| --- | --- |
+| Host tests | Passed. Layout bounds and paging, session ordering, workspace movement, theme round trips, and supported requests. The layout suite includes 20,000 randomized cases. |
+| Host simulation | Passed. The shell client, five layouts, focus, zoom, swap, style editor, exit handling, classic mode and inline image checks ran against stand-ins for the Android UI. |
+| Local Android build | Release assembly, release lint, unit tests, the bundled `hypr` client and four bootstrap archive checks passed. |
+| In-place upgrade on one ARM64 Android device | The installed app matched the signed HD10 candidate. The app UID, companion APKs, wallpaper file, package database and selected files were unchanged after the upgrade from HD09. |
+| Moto portrait view | The screenshot shows Dwindle on workspace 3, two stacked panes, an active border and cursor on the upper pane, a background image and two rows of extra keys. |
+| Interaction tests on the phone | Still open. Check keyboard routing, rotation, session movement, saved themes and wallpaper, inline images and companion apps using the [test checklist](TILES.md#hardware-checks). |
+| Additional devices | A clean HD10 installation and wider device coverage are still pending. |
+
+**Resumen en español** · Pasaron la compilación local, las pruebas del entorno simulado y la actualización de HD09 a HD10 en un dispositivo ARM64. Se conservaron el fondo, la base de datos de paquetes y los archivos comprobados. La [captura del Moto](../assets/hd10-moto-dwindle.webp) muestra dos paneles de Dwindle en el espacio 3, el borde y el cursor del panel activo, el fondo y dos filas de teclas extra. Falta validar los controles de la aplicación completa en el teléfono y probar una instalación limpia. [Pruebas en el teléfono](TILES.es.md#pruebas)
+
+## RC2
+
 | Environment | Test | Result |
 |:---|:---|:---|
 | Android 16 x86_64 emulator | Clean install | Passed. The bootstrap completed, PCRE2 was 10.49, and the wallpaper persisted after reopening Termux. |

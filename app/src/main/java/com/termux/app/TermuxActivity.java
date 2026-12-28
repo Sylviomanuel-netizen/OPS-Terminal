@@ -10,6 +10,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import com.termux.app.style.TerminalWallpaperManager;
+import com.termux.app.tiles.OpsWorkspace;
+import com.termux.app.tiles.HyprObserver;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
@@ -86,6 +88,12 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
      * The {@link TerminalView} shown in  {@link TermuxActivity} that displays the terminal.
      */
     TerminalView mTerminalView;
+    private OpsWorkspace mWorkspace;
+    private HyprObserver mHyprObserver;
+
+    public OpsWorkspace getWorkspace() {
+        return mWorkspace;
+    }
 
     /**
      *  The {@link TerminalViewClient} interface implementation to allow for communication between
@@ -176,6 +184,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
     private static final int CONTEXT_MENU_SET_WALLPAPER_ID = 12;
     private static final int CONTEXT_MENU_REMOVE_WALLPAPER_ID = 13;
     private static final int CONTEXT_MENU_TERMINAL_APPEARANCE_ID = 14;
+    private static final int CONTEXT_MENU_TILES_ID = 15;
 
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
 
@@ -232,6 +241,13 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         setDrawerTheme();
 
         setTermuxTerminalViewAndClients();
+        mWorkspace = findViewById(R.id.ops_workspace);
+        mWorkspace.bind(this, mTerminalView, savedInstanceState);
+        mHyprObserver = new HyprObserver(mWorkspace);
+        findViewById(R.id.ops_tiles_button).setOnClickListener(v -> {
+            getDrawer().closeDrawers();
+            mWorkspace.edit();
+        });
         mTerminalWallpaperManager = new TerminalWallpaperManager(this, mTerminalView);
         mTerminalWallpaperManager.loadSavedWallpaper();
 
@@ -277,6 +293,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         if (mIsInvalidState) return;
 
         mIsVisible = true;
+        if (mHyprObserver != null) mHyprObserver.start();
 
         if (mTermuxTerminalSessionClient != null)
             mTermuxTerminalSessionClient.onStart();
@@ -316,6 +333,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         if (mIsInvalidState) return;
 
         mIsVisible = false;
+        if (mHyprObserver != null) mHyprObserver.stop();
 
         if (mTermuxTerminalSessionClient != null)
             mTermuxTerminalSessionClient.onStop();
@@ -331,6 +349,8 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
     @Override
     public void onDestroy() {
+        if (mHyprObserver != null) mHyprObserver.stop();
+        if (mWorkspace != null) mWorkspace.destroy();
         if (mTerminalWallpaperManager != null)
             mTerminalWallpaperManager.onHostDestroyed();
 
@@ -357,6 +377,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
     public void onSaveInstanceState(@NonNull Bundle savedInstanceState) {
         super.onSaveInstanceState(savedInstanceState);
         saveTerminalToolbarTextInput(savedInstanceState);
+        if (mWorkspace != null) mWorkspace.saveOrder(savedInstanceState);
     }
 
 
@@ -623,6 +644,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         menu.add(Menu.NONE, CONTEXT_MENU_SET_WALLPAPER_ID, Menu.NONE, "Set terminal wallpaper");
         menu.add(Menu.NONE, CONTEXT_MENU_REMOVE_WALLPAPER_ID, Menu.NONE, "Remove terminal wallpaper");
         menu.add(Menu.NONE, CONTEXT_MENU_TERMINAL_APPEARANCE_ID, Menu.NONE, R.string.ops_appearance);
+        menu.add(Menu.NONE, CONTEXT_MENU_TILES_ID, Menu.NONE, R.string.ops_tiles);
         menu.add(Menu.NONE, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, Menu.NONE, R.string.action_toggle_keep_screen_on).setCheckable(true).setChecked(mPreferences.shouldKeepScreenOn());
         menu.add(Menu.NONE, CONTEXT_MENU_HELP_ID, Menu.NONE, R.string.action_open_help);
         menu.add(Menu.NONE, CONTEXT_MENU_SETTINGS_ID, Menu.NONE, R.string.action_open_settings);
@@ -667,6 +689,9 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
                 return true;
             case CONTEXT_MENU_REMOVE_WALLPAPER_ID:
                 mTerminalWallpaperManager.removeWallpaper();
+                return true;
+            case CONTEXT_MENU_TILES_ID:
+                mWorkspace.edit();
                 return true;
             case CONTEXT_MENU_TERMINAL_APPEARANCE_ID:
                 mTerminalWallpaperManager.showAppearanceDialog();
@@ -811,6 +836,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
     public void termuxSessionListNotifyUpdated() {
         mTermuxSessionListViewController.notifyDataSetChanged();
+        if (mWorkspace != null) mWorkspace.sessionsChanged();
     }
 
     public boolean isVisible() {

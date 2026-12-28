@@ -71,6 +71,7 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
         // The current terminal session may have changed while being away, force
         // a refresh of the displayed terminal.
         mActivity.getTerminalView().onScreenUpdated();
+        mActivity.getWorkspace().sessionsChanged();
     }
 
     /**
@@ -113,6 +114,7 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
         if (!mActivity.isVisible()) return;
 
         if (mActivity.getCurrentSession() == changedSession) mActivity.getTerminalView().onScreenUpdated();
+        else mActivity.getWorkspace().refresh(changedSession);
     }
 
     @Override
@@ -178,6 +180,7 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
     public void onCopyTextToClipboard(TerminalSession session, String text) {
         if (!mActivity.isVisible()) return;
 
+        if (mActivity.getWorkspace().isTiled() && session != null && session != mActivity.getCurrentSession()) return;
         ShareUtils.copyTextToClipboard(mActivity, text);
     }
 
@@ -185,8 +188,9 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
     public void onPasteTextFromClipboard(TerminalSession session) {
         if (!mActivity.isVisible()) return;
 
+        if (session != null && session != mActivity.getCurrentSession()) return;
         String text = ShareUtils.getTextStringFromClipboardIfSet(mActivity, true);
-        if (text != null)
+        if (text != null && mActivity.getTerminalView().mEmulator != null)
             mActivity.getTerminalView().mEmulator.paste(text);
     }
 
@@ -271,7 +275,7 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
     public void setCurrentSession(TerminalSession session) {
         if (session == null) return;
 
-        if (mActivity.getTerminalView().attachSession(session)) {
+        if (mActivity.getWorkspace().select(session)) {
             // notify about switched session if not already displaying the session
             notifyOfSessionChange();
         }
@@ -402,13 +406,24 @@ public class TermuxTerminalSessionClient extends TermuxTerminalSessionClientBase
         TermuxService service = mActivity.getTermuxService();
         if (service == null) return;
 
+        TerminalSession focused = mActivity.getCurrentSession();
         int index = service.removeTermuxSession(finishedSession);
+        if (mActivity.getWorkspace().isTiled() && focused != null && focused != finishedSession
+                && service.getIndexOfSession(focused) >= 0) {
+            checkAndScrollToSession(focused);
+            return;
+        }
 
         int size = service.getTermuxSessionsSize();
         if (size == 0) {
             // There are no sessions to show, so finish the activity.
             mActivity.finishActivityIfNotFinishing();
         } else {
+            TerminalSession next = mActivity.getWorkspace().remainingInDesk();
+            if (next != null) {
+                setCurrentSession(next);
+                return;
+            }
             if (index >= size) {
                 index = size - 1;
             }
