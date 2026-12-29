@@ -51,6 +51,9 @@ Set, adjust, or remove the terminal wallpaper from the context menu.
 
 **Updates** · GitHub debug APKs can change signing keys between builds. Keep your existing installation. Only a release APK signed locally with the RC certificate can follow the RC upgrade path. The unsigned HD artifact is for the maintainer.
 
+
+**Keyboard companion · In development:** [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard) is a planned glass-inspired Android keyboard designed to complement OPS Terminal. No APK or compatibility validation is available yet.
+
 ## 01 / Project at a glance
 
 | Field | Details |
