@@ -1,4 +1,4 @@
-![OPS-Terminal | BLACKARCH OPS](assets/termux-wallpaper-banner.png)
+![OPS TERMINAL — BLACKARCH OPS](assets/ops-terminal-aurora-banner.png)
 
 <p align="center"><img src="art/ops-terminal.svg" width="76" alt="OPS TERMINAL"></p>
 <h1 align="center">OPS TERMINAL</h1>
