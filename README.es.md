@@ -51,6 +51,9 @@ El menú contextual permite elegir el fondo de la terminal, ajustar su visibilid
 
 **Actualizaciones** · La firma de los APK de depuración de GitHub puede cambiar entre compilaciones. Conserva tu instalación actual. Para actualizar desde una RC, usa el APK de lanzamiento firmado localmente con el certificado de las RC. El paquete HD sin firmar es para el mantenedor.
 
+
+**Teclado complementario · En desarrollo:** [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard) es un teclado Android de estilo cristal diseñado para complementar OPS Terminal. Aún no hay APK ni validación de compatibilidad.
+
 ## 01 / Resumen del proyecto
 
 | Campo | Detalles |
