@@ -14,54 +14,30 @@
 
 [Español](README.es.md) · [Validation](docs/VALIDATION.md) · [Roadmap](ROADMAP.md) · [BLACKARCH OPS profile](https://github.com/Sylviomanuel-netizen)
 
-## Hypr Shell · HD10 source preview
+## HD10.1 · Window wallpaper
 
-Arrange live shells across **three workspaces**, choose from **five layouts**, and customize **seven themes**. Classic mode is the default on first use. Tiling runs inside the Android app without root or a separate desktop.
+Keep one continuous background behind your terminal, extra keys and translucent keyboard. OPS Terminal is an independent fork of [Termux 0.118.3](https://github.com/termux/termux-app) with no official affiliation to Termux or BlackArch Linux.
 
-<table>
-<tr>
-  <th width="32%">Moto · Device screenshot</th>
-  <th width="68%">Simulated landscape preview</th>
-</tr>
-<tr>
-  <td align="center">
-    <a href="assets/hd10-moto-dwindle.webp"><img src="assets/hd10-moto-dwindle.webp" width="240" alt="Dwindle on a Moto with two terminals, workspace 3 selected and the upper pane focused"></a>
-  </td>
-  <td>
-    <a href="assets/hypr-dwindle.png"><img src="assets/hypr-dwindle.png" width="530" alt="Simulated three-pane Dwindle layout in Hypr Aurora"></a>
-    <p><strong>Quick start</strong></p>
-    <ol>
-      <li>In a new local shell, run <code>hypr</code>. Starting with one shell, tap <strong>+</strong> twice.</li>
-      <li>Tap a pane to focus it. Hold <strong>2</strong> to move that shell to workspace 2. Tap <strong>1</strong> to return.</li>
-      <li>Tap the mountain or run <code>hypr style</code> to change colors, spacing and opacity. Select <strong>Save</strong> to apply.</li>
-      <li>Run <code>hypr off</code> to return to classic mode. The other shells stay open.</li>
-    </ol>
-    <a href="assets/hypr-portrait.png">View the simulated three-pane portrait layout</a>
-  </td>
-</tr>
-</table>
+**[Download from GitHub Releases](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Install and verify](docs/HD10.1.md) · [Test results](docs/VALIDATION.md#hd101)
 
-[Touch controls and keyboard shortcuts](docs/TILES.md#controls) · [Theme codes](docs/TILES.md#themes) · [Testing status](docs/VALIDATION.md#hd10)
+Look for `v2.0.0-hd.3` (1007). Already using `com.termux`? Back up and check the signer before updating. Keep your current installation if the signatures differ.
 
-An independent fork based on [Termux 0.118.3](https://github.com/termux/termux-app/releases/tag/v0.118.3), maintained and signed by BLACKARCH OPS. This is an unofficial release. The Termux and BlackArch Linux projects are separate from BLACKARCH OPS.
+## 01 / Hypr Shell
 
-Set, adjust, or remove the terminal wallpaper from the context menu.
+Organize live shells across three workspaces with five layouts and seven themes. The app starts in classic mode. Tiling runs inside Android without root or a desktop server.
 
-**[Inline images and Neofetch](docs/INLINE-IMAGES.md)** · The HD preview on this branch renders local pictures alongside shell output and keeps the wallpaper visible. Build `2.0.0-hd.2` (1006) from source to try it. The RC3 download below predates this feature.
+<p align="center">
+  <a href="assets/hd10.1/aurora.webp"><img src="assets/hd10.1/aurora.webp" width="32%" alt="Moto · Aurora · 1 shell"></a>
+  <a href="assets/hd10.1/stack.webp"><img src="assets/hd10.1/stack.webp" width="32%" alt="Moto · Stack · 2 shells"></a>
+</p>
 
-**Updates** · GitHub debug APKs can change signing keys between builds. Keep your existing installation. Only a release APK signed locally with the RC certificate can follow the RC upgrade path. The unsigned HD artifact is for the maintainer.
+Moto screenshots with [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard). The keyboard and wallpaper image are separate from the APK.
 
+1. Run `hypr stack` in a fresh local shell. Tap **+** to add a second pane.
+2. Tap a pane to focus it. Hold **2** to move it to workspace 2.
+3. Run `hypr style` to change the theme and opacity. Return to classic mode with `hypr off` while keeping your sessions open.
 
-**Keyboard companion · In development:** [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard) is a planned glass-inspired Android keyboard designed to complement OPS Terminal. No APK or compatibility validation is available yet.
-
-## 01 / Project at a glance
-
-| Field | Details |
-|:---|:---|
-| Source preview | HD10 Hypr Shell · `2.0.0-hd.2` (1006) · [Build and test notes](docs/VALIDATION.md#hd10) |
-| Upstream base | Termux `0.118.3`, package `com.termux`. RC1 uses version code `1002`, RC2 uses `1003`, and RC3 uses `1004`. |
-| Earlier wallpaper builds | Clean install on Pixel 9 with GrapheneOS (ARM64) and Android 16 x86_64 emulator. RC1 → RC2 passed on x86_64. The signed RC3 APK was installed over RC2 and launched on x86_64 with its SHA-256 verified. |
-| Earlier pre-release, without Hypr Shell | [Download RC3](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/tag/v2.0.0-rc.3) |
+[Controls and shortcuts](docs/TILES.md#controls) · [Themes](docs/TILES.md#themes) · [Inline images and Neofetch](docs/INLINE-IMAGES.md) · [Landscape preview](assets/hypr-dwindle.png)
 
 ## 02 / Appearance
 

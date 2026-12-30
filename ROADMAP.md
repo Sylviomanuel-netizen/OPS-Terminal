@@ -2,6 +2,7 @@
 
 | Milestone | Status | Hito |
 |:---|:---|:---|
+| HD10.1 window wallpaper | Moto portrait verified. Rotation and session persistence pending. | Fondo detrás del teclado translúcido |
 | HD10 Hypr Shell · tiling and themes | Source preview. Android build and ARM64 in-place update passed. Full-app interaction tests pending. | HD10 · Paneles y temas en pruebas |
 | Native terminal wallpaper | Verified in RC2 | Fondo nativo en la terminal |
 | Clean install on x86_64 and ARM64 | Passed | Instalación limpia en x86_64 y ARM64 |

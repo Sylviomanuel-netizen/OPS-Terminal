@@ -2,9 +2,9 @@
 
 ## 01 / Scope | Alcance
 
-This policy covers the BLACKARCH OPS H7 wallpaper code, the APKs signed by the project, and the release build process. Report upstream Termux issues to the upstream maintainers.
+This policy covers the BLACKARCH OPS wallpaper, tiling and inline image code, the APKs signed by the project, and the release build process. Report upstream Termux issues to the upstream maintainers.
 
-Esta política cubre el código H7 del wallpaper, los APK firmados por BLACKARCH OPS y el proceso de compilación de la release. Reporta los problemas del código original al proyecto Termux.
+Esta política cubre el código de fondos, paneles e imágenes en línea, los APK firmados por BLACKARCH OPS y el proceso de compilación de la release. Reporta los problemas del código original al proyecto Termux.
 
 ## 02 / Reporting | Reporte
 
@@ -14,6 +14,6 @@ Usa **Security → Report a vulnerability** si el reporte privado está disponib
 
 ## 03 / Artifact verification | Verificación
 
-Compare the APK hash and signing certificate with the published digests for this build. Keep signing material and device backups private. [H7 validation record](docs/VALIDATION.md)
+Compare the APK hash and signing certificate with the published digests for this build. Keep signing material and device backups private. [Verify the APK](docs/HD10.1.md#verify)
 
-Compara el hash y el certificado del APK con los valores publicados para esta compilación. Mantén privadas las claves de firma y las copias del dispositivo. [Registro de validación H7](docs/VALIDATION.md)
+Compara el hash y el certificado del APK con los valores publicados para esta compilación. Mantén privadas las claves de firma y las copias del dispositivo. [Verificar el APK](docs/HD10.1.md#verify)

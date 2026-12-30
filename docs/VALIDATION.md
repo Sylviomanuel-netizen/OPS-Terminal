@@ -1,5 +1,19 @@
 # Validation | Validación
 
+## HD10.1
+
+**Window wallpaper · `2.0.0-hd.3` (1007)** · [APK and signer fingerprints](HD10.1.md#verify)
+
+| Check | Evidence |
+| --- | --- |
+| Build | Local release assembly, release lint and unit tests passed. The embedded Hypr client and four bootstrap archives matched the build inputs. |
+| Rendering | Host simulations passed for crop, rotation, split windows, grain, opacity, removal, classic mode, tiling and inline images. |
+| Signing | Local signing checks passed for v2, v3, APK alignment and the HD10 certificate. |
+| Moto, ARM64 | The user reported a successful update. Portrait screenshots show wallpaper continuity with a translucent keyboard in [one pane](../assets/hd10.1/aurora.webp) and [Stack](../assets/hd10.1/stack.webp). |
+| Open checks | Physical rotation, repeated keyboard transitions, session persistence, long runs and additional devices. |
+
+En el Moto se observa el fondo detrás del teclado translúcido con uno y dos paneles. La rotación se comprobó en simulación. Falta validarla en el dispositivo.
+
 ## HD10
 
 **Hypr Shell · `2.0.0-hd.2` (1006) · Source preview**. The results below cover the HD10 app code. The [Moto screenshot](../assets/hd10-moto-dwindle.webp) shows the app on a phone. The three-pane previews use simulated shell output.
@@ -12,9 +26,9 @@
 | In-place upgrade on one ARM64 Android device | The installed app matched the signed HD10 candidate. The app UID, companion APKs, wallpaper file, package database and selected files were unchanged after the upgrade from HD09. |
 | Moto portrait view | The screenshot shows Dwindle on workspace 3, two stacked panes, an active border and cursor on the upper pane, a background image and two rows of extra keys. |
 | Interaction tests on the phone | Still open. Check keyboard routing, rotation, session movement, saved themes and wallpaper, inline images and companion apps using the [test checklist](TILES.md#hardware-checks). |
-| Additional devices | A clean HD10 installation and wider device coverage are still pending. |
+| Additional devices | Pixel 9 installation reported version 1006. Broader runtime checks remain open. |
 
-**Resumen en español** · Pasaron la compilación local, las pruebas del entorno simulado y la actualización de HD09 a HD10 en un dispositivo ARM64. Se conservaron el fondo, la base de datos de paquetes y los archivos comprobados. La [captura del Moto](../assets/hd10-moto-dwindle.webp) muestra dos paneles de Dwindle en el espacio 3, el borde y el cursor del panel activo, el fondo y dos filas de teclas extra. Falta validar los controles de la aplicación completa en el teléfono y probar una instalación limpia. [Pruebas en el teléfono](TILES.es.md#pruebas)
+**Resumen en español** · Pasaron la compilación local, las pruebas del entorno simulado y la actualización de HD09 a HD10 en un dispositivo ARM64. Se conservaron el fondo, la base de datos de paquetes y los archivos comprobados. La [captura del Moto](../assets/hd10-moto-dwindle.webp) muestra dos paneles de Dwindle en el espacio 3, el borde y el cursor del panel activo, el fondo y dos filas de teclas extra. Falta validar los controles de la aplicación completa en el teléfono y ampliar las pruebas en otros dispositivos. [Pruebas en el teléfono](TILES.es.md#pruebas)
 
 ## RC2
 

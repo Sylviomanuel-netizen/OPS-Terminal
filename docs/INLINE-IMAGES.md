@@ -2,11 +2,11 @@
 
 [Español](#español)
 
-The HD source preview adds inline graphics to the Android terminal. The wallpaper stays behind the text. A picture occupies terminal cells and scrolls with the surrounding output.
+The HD series adds inline graphics to the Android terminal. The wallpaper stays behind the text. A picture occupies terminal cells and scrolls with the surrounding output.
 
 ## Try it
 
-Use a direct Bash session in OPS-Terminal `2.0.0-hd.1` or `2.0.0-hd.2` outside tmux or screen. The RC3 release lacks this renderer. The examples assume this repository is the current directory and a trusted picture is available as `$HOME/photo.jpg`. You can also copy just the two scripts to the same relative paths on the phone. The app does not install these scripts automatically.
+Use a direct Bash session in OPS-Terminal `2.0.0-hd.1`, `2.0.0-hd.2` or `2.0.0-hd.3` outside tmux or screen. The RC3 release lacks this renderer. The examples assume this repository is the current directory and a trusted picture is available as `$HOME/photo.jpg`. You can also copy just the two scripts to the same relative paths on the phone. The app does not install these scripts automatically.
 
 ```bash
 bash tools/ops-img.sh "$HOME/photo.jpg" 75%
@@ -32,7 +32,7 @@ chafa -f sixels -s 40x20 --animate off --passthrough none "$HOME/photo.jpg"
 
 ## Español
 
-Abre Bash en OPS-Terminal `2.0.0-hd.1` o `2.0.0-hd.2`, fuera de tmux y screen. RC3 todavía no incluye el visor. Ejecuta los comandos desde la raíz de esta copia del repositorio o copia ambos archivos de `tools/` con sus rutas relativas al teléfono. Sustituye la ruta de ejemplo por la de tu foto.
+Abre Bash en OPS-Terminal `2.0.0-hd.1`, `2.0.0-hd.2` o `2.0.0-hd.3`, fuera de tmux y screen. RC3 todavía no incluye el visor. Ejecuta los comandos desde la raíz de esta copia del repositorio o copia ambos archivos de `tools/` con sus rutas relativas al teléfono. Sustituye la ruta de ejemplo por la de tu foto.
 
 ```bash
 bash tools/ops-img.sh "$HOME/foto.jpg" 75%
