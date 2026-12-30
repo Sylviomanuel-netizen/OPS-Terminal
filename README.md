@@ -47,6 +47,12 @@ Moto screenshots with [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Gl
 
 Development screenshot: two Stack shells, Aurora colors and a continuous wallpaper behind the keyboard. The keyboard is a separate prototype; this image is not a release or a device compatibility claim.
 
+### Monochrome · Stack
+
+<p align="center"><a href="assets/hd10.1/monochrome-stack-keyboard.png"><img src="assets/hd10.1/monochrome-stack-keyboard.png" width="300" alt="Development screenshot showing a black and white Stack layout, geometric wallpaper and monochrome keyboard"></a></p>
+
+Development screenshot showing the monochrome visual treatment and wallpaper continuity behind the keyboard.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
