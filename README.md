@@ -59,6 +59,12 @@ Development screenshot showing the monochrome visual treatment and wallpaper con
 
 Development screenshot highlighting wallpaper continuity and translucent keyboard keys over a multicolor background.
 
+### Alpine Sunset · Stack
+
+<p align="center"><a href="assets/hd10.1/alpine-sunset-stack-keyboard.png"><img src="assets/hd10.1/alpine-sunset-stack-keyboard.png" width="300" alt="Development screenshot showing two Stack shells, translucent keyboard and a colorful mountain wallpaper"></a></p>
+
+Development screenshot showing the mountain wallpaper running continuously behind the Stack panels and keyboard.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
