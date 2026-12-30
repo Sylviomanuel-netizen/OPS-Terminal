@@ -190,6 +190,7 @@ public final class OpsWorkspace extends FrameLayout {
             if (wallpaper==null)
                 wallpaper=getResources().getDrawable(R.drawable.ops_nocturne,host.getTheme());
         } else wallpaper=null;
+        editor.getTerminalBackdrop().setWorkspaceWallpaper(wallpaper);
         sync();
         TerminalSession current=editor.getCurrentSession();
         if (enabled && current!=null && desks.select(current.mHandle)) zoom=false;
@@ -438,14 +439,6 @@ public final class OpsWorkspace extends FrameLayout {
         super.onDraw(canvas);
         if (editor == null || !enabled) return;
         TerminalBackdrop backdrop = editor.getTerminalBackdrop();
-        if (wallpaper!=null && !backdrop.hasWallpaper()) {
-            int w=getWidth(),h=getHeight();
-            int iw=Math.max(1,wallpaper.getIntrinsicWidth()),ih=Math.max(1,wallpaper.getIntrinsicHeight());
-            float scale=Math.max((float)w/iw,(float)h/ih);
-            int dx=Math.round((w-iw*scale)/2f),dy=Math.round((h-ih*scale)/2f);
-            wallpaper.setBounds(dx,dy,w-dx,h-dy);
-            wallpaper.draw(canvas);
-        }
         if (backdrop.getCallback() == null) {
             backdrop.setBounds(0, 0, getWidth(), getHeight());
             backdrop.draw(canvas);

@@ -10,15 +10,20 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.Window;
 
 import java.util.Random;
 
-/** Drawn behind terminal cells. A single instance can span the toolbar as well. */
+/** One wallpaper per terminal window. Standalone views can still draw it locally. */
 public final class TerminalBackdrop extends Drawable {
     private final Paint imagePaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint grainPaint = new Paint();
     private final Rect source = new Rect();
+    private final ColorDrawable sessionColor = new ColorDrawable(0xff000000);
+    private Drawable workspaceWallpaper;
     private Bitmap wallpaper;
     private int visibility = 60;
     private int opacity = 100;
@@ -28,6 +33,25 @@ public final class TerminalBackdrop extends Drawable {
 
     public TerminalBackdrop() {
         updateBrightness();
+    }
+
+    /**
+     * Attach once per activity. The framework supplies window bounds and owns
+     * the drawable callback. Only the controls participate in adjustResize.
+     * Changing the active shell's color must not replace this drawable.
+     */
+    public void attachToWindow(Window window) {
+        window.setBackgroundDrawable(new LayerDrawable(new Drawable[] { sessionColor, this }));
+    }
+
+    public void setSessionColor(int color) {
+        if (sessionColor.getColor() != color) sessionColor.setColor(color);
+    }
+
+    public void setWorkspaceWallpaper(Drawable image) {
+        if (workspaceWallpaper == image) return;
+        workspaceWallpaper = image;
+        invalidateSelf();
     }
 
     public boolean hasWallpaper() { return wallpaper != null; }
@@ -85,7 +109,21 @@ public final class TerminalBackdrop extends Drawable {
     @Override public void draw(Canvas canvas) {
         Rect dst = getBounds();
         if (dst.isEmpty() || alpha == 0) return;
-        if (wallpaper != null && opacity > 0 && visibility > 0) {
+        // Aurora is a static fallback only. A hidden custom photo stays hidden.
+        if (wallpaper == null && workspaceWallpaper != null) {
+            int w = dst.width(), h = dst.height();
+            int iw = Math.max(1, workspaceWallpaper.getIntrinsicWidth());
+            int ih = Math.max(1, workspaceWallpaper.getIntrinsicHeight());
+            float scale = Math.max(w / (float) iw, h / (float) ih);
+            int dx = Math.round((w - iw * scale) / 2f);
+            int dy = Math.round((h - ih * scale) / 2f);
+            int save = canvas.save();
+            canvas.clipRect(dst);
+            workspaceWallpaper.setBounds(dst.left + dx, dst.top + dy, dst.right - dx, dst.bottom - dy);
+            workspaceWallpaper.setAlpha(alpha);
+            workspaceWallpaper.draw(canvas);
+            canvas.restoreToCount(save);
+        } else if (wallpaper != null && opacity > 0 && visibility > 0) {
             int bw = wallpaper.getWidth(), bh = wallpaper.getHeight();
             float scale = Math.max(dst.width() / (float) bw, dst.height() / (float) bh);
             int w = Math.min(bw, Math.max(1, (int) (dst.width() / scale)));

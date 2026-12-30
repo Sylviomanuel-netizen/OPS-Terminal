@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
-import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -23,19 +22,18 @@ final class TerminalAppearance {
     private final TermuxActivity activity;
     private final TerminalView terminal;
     private final WallpaperPreview wallpaper;
-    private final View host, keys, sessions;
+    private final View keys, sessions;
     private final SharedPreferences prefs;
-    private final Drawable originalHostBackground;
     private AlertDialog dialog;
 
     TerminalAppearance(TermuxActivity activity, TerminalView terminal) {
         this.activity = activity;
         this.terminal = terminal;
         wallpaper = new WallpaperPreview(terminal);
-        host = activity.findViewById(R.id.activity_termux_root_relative_layout);
+        // Keep the image outside the layout that resizes for the soft keyboard.
+        terminal.getTerminalBackdrop().attachToWindow(activity.getWindow());
         keys = activity.findViewById(R.id.terminal_toolbar_view_pager);
         sessions = activity.findViewById(R.id.left_drawer);
-        originalHostBackground = host.getBackground();
         prefs = activity.getSharedPreferences("terminal_wallpaper_settings", Activity.MODE_PRIVATE);
         apply(read());
     }
@@ -59,9 +57,6 @@ final class TerminalAppearance {
     }
 
     private void apply(AppearanceSettings settings) {
-        Drawable target = settings.get(AppearanceSettings.KEYS) == 0
-            ? originalHostBackground : terminal.getTerminalBackdrop();
-        if (host.getBackground() != target) host.setBackground(target);
         terminal.setTerminalWallpaperVisibility(settings.get(AppearanceSettings.WALLPAPER));
         terminal.setTerminalWallpaperOpacity(settings.get(AppearanceSettings.OPACITY));
         wallpaper.setBlur(settings.get(AppearanceSettings.BLUR));

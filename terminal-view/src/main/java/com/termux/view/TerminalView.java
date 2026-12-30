@@ -90,7 +90,7 @@ public final class TerminalView extends View {
         refreshBackdrop();
     }
 
-    /** Attach to the common parent when the wallpaper should continue behind the extra keys. */
+    /** Shared by the classic editor, tiled workspace and activity window. */
     public TerminalBackdrop getTerminalBackdrop() {
         return mBackdrop;
     }
@@ -578,7 +578,8 @@ public final class TerminalView extends View {
 
     @Override
     public boolean isOpaque() {
-        return !workspaceBackdrop;
+        // In window mode even classic cells reveal the drawable beneath this view.
+        return !workspaceBackdrop && mBackdrop.getCallback() == null;
     }
 
     /**
