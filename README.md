@@ -41,6 +41,12 @@ Moto screenshots with [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Gl
 
 [Controls and shortcuts](docs/TILES.md#controls) · [Themes](docs/TILES.md#themes) · [Inline images and Neofetch](docs/INLINE-IMAGES.md) · [Landscape preview](assets/hypr-dwindle.png)
 
+### Aurora · OPS GLASS × OPS Terminal
+
+<p align="center"><a href="assets/hd10.1/ops-glass-aurora-stack.png"><img src="assets/hd10.1/ops-glass-aurora-stack.png" width="300" alt="Aurora development screenshot showing OPS Terminal Stack and translucent OPS GLASS keys"></a></p>
+
+Development screenshot: two Stack shells, Aurora colors and a continuous wallpaper behind the keyboard. The keyboard is a separate prototype; this image is not a release or a device compatibility claim.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
