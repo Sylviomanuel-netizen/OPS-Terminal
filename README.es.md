@@ -27,9 +27,10 @@ Busca `v2.0.0-hd.3` (1007). Si ya usas `com.termux`, verifica la firma y haz una
 Tres espacios de trabajo, cinco diseños y siete temas. La aplicación se inicia en modo clásico. Los paneles funcionan en Android sin root ni servidor gráfico.
 
 <p align="center">
-  <a href="assets/hd10.1/aurora.webp"><img src="assets/hd10.1/aurora.webp" width="32%" alt="Moto · Aurora · 1 shell"></a>
-  <a href="assets/hd10.1/stack.webp"><img src="assets/hd10.1/stack.webp" width="32%" alt="Moto · Stack · 2 shells"></a>
-  <a href="assets/hd10.1/monochrome.webp"><img src="assets/hd10.1/monochrome.webp" width="32%" alt="Diseño monocromo con el panel inferior activo y OPS GLASS visible"></a>
+  <a href="assets/hd10.1/aurora.webp"><img src="assets/hd10.1/aurora.webp" width="24%" alt="Moto · Aurora · 1 shell"></a>
+  <a href="assets/hd10.1/stack.webp"><img src="assets/hd10.1/stack.webp" width="24%" alt="Moto · Stack · 2 shells"></a>
+  <a href="assets/hd10.1/monochrome.webp"><img src="assets/hd10.1/monochrome.webp" width="24%" alt="Diseño monocromo con el panel inferior activo y OPS GLASS visible"></a>
+  <a href="assets/hd10.1/ice.webp"><img src="assets/hd10.1/ice.webp" width="24%" alt="Paneles apilados con caracteres en el superior, foco en el inferior y fondo azul detrás de OPS GLASS"></a>
 </p>
 
 Capturas del Moto con [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard). El teclado y la imagen de fondo se obtienen por separado.

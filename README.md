@@ -27,9 +27,10 @@ Look for `v2.0.0-hd.3` (1007). Already using `com.termux`? Back up and check the
 Organize live shells across three workspaces with five layouts and seven themes. The app starts in classic mode. Tiling runs inside Android without root or a desktop server.
 
 <p align="center">
-  <a href="assets/hd10.1/aurora.webp"><img src="assets/hd10.1/aurora.webp" width="32%" alt="Moto · Aurora · 1 shell"></a>
-  <a href="assets/hd10.1/stack.webp"><img src="assets/hd10.1/stack.webp" width="32%" alt="Moto · Stack · 2 shells"></a>
-  <a href="assets/hd10.1/monochrome.webp"><img src="assets/hd10.1/monochrome.webp" width="32%" alt="Monochrome Stack with the lower shell focused and OPS GLASS visible"></a>
+  <a href="assets/hd10.1/aurora.webp"><img src="assets/hd10.1/aurora.webp" width="24%" alt="Moto · Aurora · 1 shell"></a>
+  <a href="assets/hd10.1/stack.webp"><img src="assets/hd10.1/stack.webp" width="24%" alt="Moto · Stack · 2 shells"></a>
+  <a href="assets/hd10.1/monochrome.webp"><img src="assets/hd10.1/monochrome.webp" width="24%" alt="Monochrome Stack with the lower shell focused and OPS GLASS visible"></a>
+  <a href="assets/hd10.1/ice.webp"><img src="assets/hd10.1/ice.webp" width="24%" alt="Stack with character streams above the focused shell and an ice-blue wallpaper behind OPS GLASS"></a>
 </p>
 
 Moto screenshots with [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Glass-Keyboard). The keyboard and wallpaper image are separate from the APK.
