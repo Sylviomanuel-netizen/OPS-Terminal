@@ -78,6 +78,12 @@ The sliders affect the surfaces behind the controls. Key labels, terminal text a
 
 The saved image was still visible after closing and reopening Termux on the clean emulator. The wallpaper renders directly in Termux. [Validation details](docs/VALIDATION.md)
 
+### Recommended font
+
+For the BLACKARCH OPS visual style, we recommend **ShureTechMono Nerd Font Mono** (Regular), the Nerd Fonts–patched version of Share Tech Mono. It is compact and includes monospaced terminal symbols. [Download ShareTechMono from Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/ShareTechMono.zip) · [Upstream font catalog and license metadata](https://github.com/ryanoasis/nerd-fonts/blob/master/bin/scripts/lib/fonts.json).
+
+The font is optional, distributed separately by Nerd Fonts under the SIL Open Font License 1.1. It is not included in the OPS Terminal APK.
+
 ## 03 / Installation compatibility
 
 The candidate uses a BLACKARCH OPS signing certificate and the package name `com.termux`. An existing installation signed by a different distributor cannot be updated with this APK in place. Termux add-ons that share the app identity also require compatible signatures. Back up an existing Termux environment before planning any migration. [Upstream installation and troubleshooting](README.upstream.md)

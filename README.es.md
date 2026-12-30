@@ -54,6 +54,12 @@ Las letras, las teclas y las imágenes de la terminal conservan su opacidad. Si 
 
 El fondo persistió al cerrar y volver a abrir Termux en el emulador. La app dibuja el fondo directamente en la terminal. [Detalle de las pruebas](docs/VALIDATION.md)
 
+### Fuente recomendada
+
+Para el estilo visual de BLACKARCH OPS recomendamos **ShureTechMono Nerd Font Mono** (Regular), la versión de Share Tech Mono adaptada por Nerd Fonts. Es compacta e incluye símbolos monoespaciados para la terminal. [Descargar ShareTechMono desde Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/ShareTechMono.zip) · [Catálogo y licencia de la fuente](https://github.com/ryanoasis/nerd-fonts/blob/master/bin/scripts/lib/fonts.json).
+
+La fuente es opcional y se distribuye por separado mediante Nerd Fonts bajo la licencia SIL Open Font License 1.1. No está incluida en el APK de OPS Terminal.
+
 ## 03 / Compatibilidad de instalación
 
 El candidato usa el certificado de BLACKARCH OPS y el nombre de paquete `com.termux`. Android exige una firma compatible para actualizar una instalación existente. Los complementos que comparten la identidad de Termux también necesitan firmas compatibles. Haz un respaldo antes de planear la migración de una instalación existente. [Documentación upstream](README.upstream.md)
