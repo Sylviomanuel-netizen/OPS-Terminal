@@ -53,6 +53,12 @@ Development screenshot: two Stack shells, Aurora colors and a continuous wallpap
 
 Development screenshot showing the monochrome visual treatment and wallpaper continuity behind the keyboard.
 
+### Multicolor · Stack
+
+<p align="center"><a href="assets/hd10.1/multicolor-stack-keyboard.png"><img src="assets/hd10.1/multicolor-stack-keyboard.png" width="300" alt="Development screenshot showing Stack shells and translucent keyboard over a multicolor geometric wallpaper"></a></p>
+
+Development screenshot highlighting wallpaper continuity and translucent keyboard keys over a multicolor background.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
