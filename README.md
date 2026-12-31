@@ -77,6 +77,12 @@ Development screenshot showing the mountain wallpaper running continuously behin
 
 User customization example showing three Dwindle shells, the focused pane highlighted in pink and cyan, and continuous wallpaper behind translucent keys. The wallpaper and keyboard shown are separate from the OPS Terminal APK.
 
+### Sol y Juan · Stack
+
+<p align="center"><a href="assets/hd10.3/stack-sol-y-juan.webp"><img src="assets/hd10.3/stack-sol-y-juan.webp" width="300" alt="Two stacked panes over a green dragon and a translucent keyboard with SOL Y JUAN on the space bar"></a></p>
+
+The cyan border and cursor show which pane receives input. The keyboard and wallpaper shown here are available separately.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.

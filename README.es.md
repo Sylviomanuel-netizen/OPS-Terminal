@@ -47,6 +47,12 @@ Capturas del Moto con [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Gl
 
 [Controles y atajos](docs/TILES.es.md#controles) · [Temas](docs/TILES.es.md#temas) · [Imágenes y Neofetch](docs/INLINE-IMAGES.md#español)
 
+### Sol y Juan · Stack
+
+<p align="center"><a href="assets/hd10.3/stack-sol-y-juan.webp"><img src="assets/hd10.3/stack-sol-y-juan.webp" width="300" alt="Dos paneles apilados sobre un dragón verde y un teclado translúcido con SOL Y JUAN en la barra espaciadora"></a></p>
+
+El borde celeste y el cursor indican que el panel inferior está activo. El teclado y el fondo de esta captura se obtienen por separado.
+
 ## 02 / Apariencia
 
 1. Mantén pulsada la terminal y elige **Set terminal wallpaper**.
