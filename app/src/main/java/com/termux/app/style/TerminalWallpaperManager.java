@@ -213,7 +213,7 @@ public final class TerminalWallpaperManager {
             if (!isCurrentOwner() || generation.get()!=request ||
                 activity.isFinishing() || activity.isDestroyed()) return;
             if (motionProgress != null) motionProgress.dismiss();
-            android.app.ProgressDialog dialog = new android.app.ProgressDialog(activity);
+            android.app.ProgressDialog dialog = new android.app.ProgressDialog(activity, android.R.style.Theme_Material_Dialog_Alert);
             dialog.setTitle("Preparing motion wallpaper");
             dialog.setMessage("Copying and preparing your clip…");
             dialog.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
@@ -228,6 +228,23 @@ public final class TerminalWallpaperManager {
             motionProgress = dialog;
             motionProgressGeneration = request;
             dialog.show();
+            android.view.Window window = dialog.getWindow();
+            if (window != null) {
+                float density = activity.getResources().getDisplayMetrics().density;
+                android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+                background.setColor(0xff09121b);
+                background.setCornerRadius(20 * density);
+                background.setStroke(Math.max(1, Math.round(density)), 0xff46dccc);
+                window.setBackgroundDrawable(background);
+            }
+            android.widget.Button cancel = dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE);
+            if (cancel != null) cancel.setTextColor(0xff5be8d5);
+            android.widget.ProgressBar progress = dialog.findViewById(android.R.id.progress);
+            if (progress != null) {
+                android.content.res.ColorStateList tint = android.content.res.ColorStateList.valueOf(0xff5be8d5);
+                progress.setProgressTintList(tint);
+                progress.setIndeterminateTintList(tint);
+            }
         });
     }
 
@@ -314,9 +331,9 @@ public final class TerminalWallpaperManager {
                             File currentLoop = activity.getFileStreamPath(LOOP);
                             if (isCurrentOwner() && generation.get()==requestedGeneration &&
                                 lastMotionClip != null && currentLoop.isFile() &&
-                                java.util.Arrays.equals(sourceHash, lastMotionSourceHash)) {
+                                MotionIdentity.sameDigest(sourceHash, lastMotionSourceHash)) {
                                 try {
-                                    if (java.util.Arrays.equals(hashFile(currentLoop), lastMotionLoopHash))
+                                    if (MotionIdentity.sameDigest(hashFile(currentLoop), lastMotionLoopHash))
                                         cached = lastMotionClip;
                                 } catch (Exception ignored) {
                                     // A read error falls back to rebuilding the clip.
