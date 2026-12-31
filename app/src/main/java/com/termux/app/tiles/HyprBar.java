@@ -114,6 +114,10 @@ final class HyprBar extends FrameLayout {
         p.setColor(theme.surface);
         p.setAlpha(218);
         c.drawRoundRect(left,y-r,right,y+r,r,r,p);
+        // A quiet top reflection adds depth while retaining the selected theme.
+        p.setColor(theme.ink);
+        p.setAlpha(32);
+        c.drawRoundRect(left+u,y-r+u,right-u,y-1*u,r-u,r-u,p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(.65f*u);
         p.setColor(theme.edge());
