@@ -65,6 +65,12 @@ Development screenshot highlighting wallpaper continuity and translucent keyboar
 
 Development screenshot showing the mountain wallpaper running continuously behind the Stack panels and keyboard.
 
+### Pink / Cyan · Dwindle
+
+<p align="center"><a href="assets/hd10.1/pink-cyan-dwindle-keyboard.jpg"><img src="assets/hd10.1/pink-cyan-dwindle-keyboard.jpg" width="300" alt="Dwindle layout with three terminal panes, pink and cyan accents, and translucent keyboard"></a></p>
+
+User customization example showing three Dwindle shells, the focused pane highlighted in pink and cyan, and continuous wallpaper behind translucent keys. The wallpaper and keyboard shown are separate from the OPS Terminal APK.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
