@@ -32,7 +32,13 @@ final class MotionClip {
         return Integer.parseInt(r.extractMetadata(key));
     }
 
+    interface Progress { void onFrame(int done, int total); }
+
     static MotionClip create(File src, File dst, Callable<Boolean> current) throws Exception {
+        return create(src, dst, current, null);
+    }
+
+    static MotionClip create(File src, File dst, Callable<Boolean> current, Progress progress) throws Exception {
         require(src.length() >= 12 && src.length() <= LoopPlan.LIMIT);
         boolean gif;
         try (RandomAccessFile f = new RandomAccessFile(src,"r")) {
@@ -101,6 +107,8 @@ final class MotionClip {
                 out.writeInt(jpeg.size());
                 jpeg.writeTo(out);
                 require(out.size()<=plan.budget);
+                if (progress != null && ((i+1)*20/plan.count != i*20/plan.count || i+1==plan.count))
+                    progress.onFrame(i+1,plan.count);
             }
             surface.recycle();
             out.flush();

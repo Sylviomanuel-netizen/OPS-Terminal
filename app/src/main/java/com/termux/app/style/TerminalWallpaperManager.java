@@ -36,6 +36,16 @@ public final class TerminalWallpaperManager {
     private final TerminalAppearance appearance;
 
     private final TermuxActivity activity;
+    // The dialog is owned and updated only by the Activity UI thread.
+    private android.app.ProgressDialog motionProgress;
+    private long motionProgressGeneration = -1;
+    // Guarded by FILE_LOCK so cancellation cannot race a completed commit.
+    private long committedMotionGeneration = -1;
+    // Guarded by FILE_LOCK. Reuse only the active, verified clip during this Activity.
+    private byte[] lastMotionSourceHash;
+    private byte[] lastMotionLoopHash;
+    private MotionClip lastMotionClip;
+
     private volatile boolean hostDestroyed;
     private static final Object FILE_LOCK = new Object();
     private static final AtomicLong generation = new AtomicLong();
@@ -77,10 +87,28 @@ public final class TerminalWallpaperManager {
      * Invalidates this Activity's wallpaper callbacks.
      * Does not invalidate operations from newer Activities.
      */
+    private void clearMotionCache() {
+        lastMotionSourceHash = null;
+        lastMotionLoopHash = null;
+        lastMotionClip = null;
+    }
+
+    private static byte[] hashFile(File file) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(file)) {
+            byte[] buffer = new byte[65536];
+            int n;
+            while ((n = in.read(buffer)) != -1) md.update(buffer, 0, n);
+        }
+        return md.digest();
+    }
+
     public void onHostDestroyed() {
         appearance.destroy();
+        dismissMotionProgress(-1);
         synchronized (FILE_LOCK) {
             hostDestroyed = true;
+            clearMotionCache();
             if (ownerId == activeOwnerId) {
                 generation.incrementAndGet();
                 IMAGE_WORKERS.getQueue().clear();
@@ -134,6 +162,7 @@ public final class TerminalWallpaperManager {
     public void restoreStill() {
         synchronized (FILE_LOCK) {
             if (!isCurrentOwner()) return;
+            clearMotionCache();
             File file = activity.getFileStreamPath(LOOP);
             if (file.exists() && !file.delete()) {
                 showMessage("Could not remove the animation");
@@ -178,6 +207,62 @@ public final class TerminalWallpaperManager {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private void showMotionProgress(long request) {
+        activity.runOnUiThread(() -> {
+            if (!isCurrentOwner() || generation.get()!=request ||
+                activity.isFinishing() || activity.isDestroyed()) return;
+            if (motionProgress != null) motionProgress.dismiss();
+            android.app.ProgressDialog dialog = new android.app.ProgressDialog(activity);
+            dialog.setTitle("Preparing motion wallpaper");
+            dialog.setMessage("Copying and preparing your clip…");
+            dialog.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+            dialog.setMax(100);
+            dialog.setIndeterminate(true);
+            // The previous wallpaper stays on screen while this import runs.
+            dialog.setCancelable(true);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.setOnCancelListener(ignored -> cancelMotionImport(request));
+            dialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Cancel",
+                (ignored, which) -> cancelMotionImport(request));
+            motionProgress = dialog;
+            motionProgressGeneration = request;
+            dialog.show();
+        });
+    }
+
+    private void cancelMotionImport(long request) {
+        boolean cancelled = false;
+        synchronized (FILE_LOCK) {
+            if (isCurrentOwner() && generation.get()==request && committedMotionGeneration!=request) {
+                generation.incrementAndGet();
+                IMAGE_WORKERS.getQueue().clear();
+                cancelled = true;
+            }
+        }
+        if (cancelled) showMessage("Motion wallpaper import canceled");
+    }
+
+    private void updateMotionProgress(long request, int done, int total) {
+        final int percent = Math.min(95, Math.max(0, done * 95 / Math.max(1,total)));
+        activity.runOnUiThread(() -> {
+            if (motionProgress == null || motionProgressGeneration != request ||
+                generation.get()!=request || !isCurrentOwner()) return;
+            motionProgress.setIndeterminate(false);
+            motionProgress.setMessage("Preparing frames…");
+            motionProgress.setProgress(percent);
+        });
+    }
+
+    private void dismissMotionProgress(long request) {
+        activity.runOnUiThread(() -> {
+            if (motionProgress == null || (request != -1 && motionProgressGeneration != request)) return;
+            motionProgress.dismiss();
+            motionProgress = null;
+            motionProgressGeneration = -1;
+        });
+    }
+
     public void onImageSelected(Uri uri, boolean motion) {
         if (uri != null && !"content".equals(uri.getScheme())) {
             showMessage("Select a local file through the Android picker");
@@ -185,12 +270,14 @@ public final class TerminalWallpaperManager {
         }
         if (uri == null) return;
         if (!motion && hasLoop()) { showMessage("Restore the still wallpaper first"); return; }
-        if (motion) showMessage("Preparing a silent loop…");
+        dismissMotionProgress(-1);
         final long requestedGeneration;
         synchronized (FILE_LOCK) {
             if (hostDestroyed || ownerId != activeOwnerId) return;
             requestedGeneration = generation.incrementAndGet();
+            committedMotionGeneration = -1;
             scheduleImageWorkLocked(() -> {
+                if (motion) showMotionProgress(requestedGeneration);
                 File staging = null;
                 File encoded = null;
                 final long startedAt = android.os.SystemClock.elapsedRealtime();
@@ -198,6 +285,7 @@ public final class TerminalWallpaperManager {
                     if (hostDestroyed ||
                         generation.get() != requestedGeneration) return;
 
+                    java.security.MessageDigest sourceDigest = motion ? java.security.MessageDigest.getInstance("SHA-256") : null;
                     staging = File.createTempFile("wallpaper-import-", ".img", activity.getCacheDir());
                     try (InputStream input = activity.getContentResolver().openInputStream(uri);
                          OutputStream output = new FileOutputStream(staging)) {
@@ -212,6 +300,7 @@ public final class TerminalWallpaperManager {
                             if (total > (motion ? LoopPlan.LIMIT : MAX_SOURCE_BYTES))
                                 throw new IOException("File exceeds import limit");
                             output.write(buffer, 0, count);
+                            if (sourceDigest != null) sourceDigest.update(buffer, 0, count);
                         }
                     }
                     if (hostDestroyed ||
@@ -219,13 +308,41 @@ public final class TerminalWallpaperManager {
 
                     if (motion) {
                         final long copiedAt = android.os.SystemClock.elapsedRealtime();
+                        final byte[] sourceHash = sourceDigest.digest();
+                        MotionClip cached = null;
+                        synchronized (FILE_LOCK) {
+                            File currentLoop = activity.getFileStreamPath(LOOP);
+                            if (isCurrentOwner() && generation.get()==requestedGeneration &&
+                                lastMotionClip != null && currentLoop.isFile() &&
+                                java.util.Arrays.equals(sourceHash, lastMotionSourceHash)) {
+                                try {
+                                    if (java.util.Arrays.equals(hashFile(currentLoop), lastMotionLoopHash))
+                                        cached = lastMotionClip;
+                                } catch (Exception ignored) {
+                                    // A read error falls back to rebuilding the clip.
+                                }
+                            }
+                        }
+                        if (cached != null) {
+                            android.util.Log.i("OPS-Motion", "Import completed: copy="
+                                + (copiedAt - startedAt) + "ms processing="
+                                + (android.os.SystemClock.elapsedRealtime() - copiedAt) + "ms cache=hit");
+                            applyLoop(cached, requestedGeneration, true);
+                            return;
+                        }
                         encoded = File.createTempFile("motion-", ".tmp", activity.getFilesDir());
                         MotionClip clip = MotionClip.create(staging, encoded,
-                            () -> !hostDestroyed && generation.get()==requestedGeneration);
+                            () -> !hostDestroyed && generation.get()==requestedGeneration,
+                            (done, total) -> updateMotionProgress(requestedGeneration, done, total));
+                        byte[] loopHash = hashFile(encoded);
                         synchronized (FILE_LOCK) {
                             if (!isCurrentOwner() || generation.get()!=requestedGeneration ||
                                 activity.isFinishing() || activity.isDestroyed()) return;
                             Os.rename(encoded.getAbsolutePath(), activity.getFileStreamPath(LOOP).getAbsolutePath());
+                            committedMotionGeneration = requestedGeneration;
+                            lastMotionSourceHash = sourceHash;
+                            lastMotionLoopHash = loopHash;
+                            lastMotionClip = clip;
                         }
                         final long finishedAt = android.os.SystemClock.elapsedRealtime();
                         android.util.Log.i("OPS-Motion", "Import completed: copy="
@@ -270,6 +387,7 @@ public final class TerminalWallpaperManager {
                         showMessage(motion ? "Could not import. Try a smaller GIF or MP4 (15 s, 64 MiB max)."
                             : "Could not import image (16 MiB max).");
                 } finally {
+                    if (motion) dismissMotionProgress(requestedGeneration);
                     if (staging != null && staging.exists()) staging.delete();
                     if (encoded != null && encoded.exists()) encoded.delete();
                 }
@@ -280,6 +398,7 @@ public final class TerminalWallpaperManager {
     public void removeWallpaper() {
         synchronized (FILE_LOCK) {
             if (hostDestroyed || ownerId != activeOwnerId) return;
+            clearMotionCache();
             generation.incrementAndGet();
             IMAGE_WORKERS.getQueue().clear();
 
