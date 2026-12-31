@@ -193,6 +193,7 @@ public final class TerminalWallpaperManager {
             scheduleImageWorkLocked(() -> {
                 File staging = null;
                 File encoded = null;
+                final long startedAt = android.os.SystemClock.elapsedRealtime();
                 try {
                     if (hostDestroyed ||
                         generation.get() != requestedGeneration) return;
@@ -217,6 +218,7 @@ public final class TerminalWallpaperManager {
                         generation.get() != requestedGeneration) return;
 
                     if (motion) {
+                        final long copiedAt = android.os.SystemClock.elapsedRealtime();
                         encoded = File.createTempFile("motion-", ".tmp", activity.getFilesDir());
                         MotionClip clip = MotionClip.create(staging, encoded,
                             () -> !hostDestroyed && generation.get()==requestedGeneration);
@@ -225,6 +227,10 @@ public final class TerminalWallpaperManager {
                                 activity.isFinishing() || activity.isDestroyed()) return;
                             Os.rename(encoded.getAbsolutePath(), activity.getFileStreamPath(LOOP).getAbsolutePath());
                         }
+                        final long finishedAt = android.os.SystemClock.elapsedRealtime();
+                        android.util.Log.i("OPS-Motion", "Import completed: copy="
+                            + (copiedAt - startedAt) + "ms processing="
+                            + (finishedAt - copiedAt) + "ms");
                         applyLoop(clip,requestedGeneration,true);
                         return;
                     }

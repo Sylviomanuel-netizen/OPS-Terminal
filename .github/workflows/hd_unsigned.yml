@@ -6,6 +6,7 @@ on:
       - feature/inline-hd
       - feature/hd10-tiles
       - feature/hd10-hypr-shell
+      - feature/hd104-glass-preview
       - main
   workflow_dispatch:
 
