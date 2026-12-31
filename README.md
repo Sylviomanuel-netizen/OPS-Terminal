@@ -65,6 +65,12 @@ Development screenshot highlighting wallpaper continuity and translucent keyboar
 
 Development screenshot showing the mountain wallpaper running continuously behind the Stack panels and keyboard.
 
+### Pink / Cyan · Custom wallpaper
+
+<p align="center"><a href="assets/hd10.1/pink-cyan-stack-keyboard.jpg"><img src="assets/hd10.1/pink-cyan-stack-keyboard.jpg" width="300" alt="Customized Stack layout with pink and cyan accents and a translucent keyboard over an illustrated wallpaper"></a></p>
+
+User customization example showing two Stack shells, translucent keys and personalized wallpaper. Wallpaper and keyboard shown are separate from the OPS Terminal APK.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
