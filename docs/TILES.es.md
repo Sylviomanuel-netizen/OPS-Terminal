@@ -1,5 +1,7 @@
 # Hypr Shell · HD10
 
+HD10.3 añade [reproducción sin audio en paneles](HD10.3.md#español) con `hypr play "clip.mp4"`.
+
 [English](TILES.md) · [Controles](#controles) · [Teclado](#teclado) · [Temas](#temas) · [Pruebas](#pruebas)
 
 Abre una sesión local nueva, mantén OPS Terminal en primer plano y ejecuta `hypr`. Si tienes una sola sesión, toca **+** dos veces. En Dwindle, el panel principal queda arriba en vertical y a la izquierda en horizontal. Toca un panel pequeño y ejecuta `hypr status`. Solo ese panel debería mostrar `OPS · dwindle`.

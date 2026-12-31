@@ -18,6 +18,67 @@ final class WallpaperPreview {
         r -> new Thread(r, "ops-wallpaper-blur"));
     private ScheduledFuture<?> pending;
     private Bitmap original;
+    private MotionClip clip;
+    private boolean visible, allowed;
+    private long epoch;
+    private int frame;
+
+    void onVisible(boolean value) {
+        visible = value;
+        schedule();
+    }
+
+    void setLoop(MotionClip value) {
+        if (destroyed) return;
+        clip = value;
+        frame = 0;
+        original = clip.first;
+        refresh(true);
+        schedule();
+    }
+
+    private boolean playing() {
+        return visible && allowed && !destroyed && clip != null && amount==0;
+    }
+
+    private int playback;
+    private boolean decoding;
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (!playing()) return;
+            long elapsed = android.os.SystemClock.uptimeMillis() - epoch;
+            final MotionClip source=clip;
+            final int target=LoopPlan.index(elapsed,source.duration,source.count);
+            final int token=playback;
+            ui.postDelayed(this,Math.max(1,Math.round((float)source.duration/source.count)));
+            if (decoding || target==frame) return;
+            decoding=true;
+            worker.execute(() -> {
+                Bitmap result;
+                try { result=source.frameAt(target); }
+                catch (RuntimeException | OutOfMemoryError unavailable) { result=null; }
+                final Bitmap image=result;
+                ui.post(() -> {
+                    decoding=false;
+                    if (token!=playback || clip!=source || !playing()) return;
+                    if (image==null) { ui.removeCallbacks(tick); return; }
+                    frame=target;
+                    original=image;
+                    terminal.setTerminalWallpaper(image);
+                });
+            });
+        }
+    };
+
+    private void schedule() {
+        playback++;
+        ui.removeCallbacks(tick);
+        if (playing()) {
+            epoch = android.os.SystemClock.uptimeMillis() -
+                ((long)frame * clip.duration + clip.count - 1) / clip.count;
+            ui.post(tick);
+        }
+    }
     private int amount;
     private int generation;
     private boolean destroyed;
@@ -31,14 +92,20 @@ final class WallpaperPreview {
 
     void setImage(Bitmap image) {
         if (destroyed) return;
+        clip = null;
+        schedule();
         original = image;
         refresh(true);
     }
 
-    void setBlur(int percent) {
-        if (destroyed || amount == percent) return;
-        amount = percent;
-        refresh(false);
+    void configure(int percent, boolean animate) {
+        if (destroyed || (amount == percent && allowed == animate)) return;
+        allowed = animate;
+        if (amount != percent) {
+            amount = percent;
+            refresh(false);
+        }
+        schedule();
     }
 
     private void refresh(boolean replacement) {
@@ -89,5 +156,6 @@ final class WallpaperPreview {
         worker.shutdownNow();
         ui.removeCallbacksAndMessages(null);
         original = null;
+        clip = null;
     }
 }

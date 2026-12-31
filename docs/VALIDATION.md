@@ -1,5 +1,14 @@
 # Validation | Validación
 
+## HD10.3
+
+[HD Motion & Pane Preview](HD10.3.md) · `2.0.0-hd.5` (1009)
+
+- Local release build, lint, unit tests, embedded client, four bootstrap archives and signing checks passed.
+- Host tests emitted 80 frames for a 10 s portrait GIF and 120 for a 15 s Full HD MP4. The renderer decoded a frame from each. Wallpaper codec tests used Android stubs.
+- Moto upgrade from HD10.2 verified the installed APK, unchanged app UID, companion APKs and selected files against a fresh backup. Both sample files passed transfer checks.
+- Device playback, rotation, sustained performance and power use still need verification. No full restore was tested.
+
 ## HD10.1
 
 **Window wallpaper · `2.0.0-hd.3` (1007)** · [APK and signer fingerprints](HD10.1.md#verify)

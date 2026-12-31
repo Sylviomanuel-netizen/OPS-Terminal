@@ -33,6 +33,13 @@ final class TerminalAppearance {
         // Keep the image outside the layout that resizes for the soft keyboard.
         terminal.getTerminalBackdrop().attachToWindow(activity.getWindow());
         keys = activity.findViewById(R.id.terminal_toolbar_view_pager);
+        float density = activity.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable();
+        glass.setColor(0xff080e19);
+        glass.setCornerRadius(16 * density);
+        glass.setStroke(Math.max(1, Math.round(density)), 0x508eacc9);
+        keys.setBackground(glass);
+        keys.setClipToOutline(true);
         sessions = activity.findViewById(R.id.left_drawer);
         prefs = activity.getSharedPreferences("terminal_wallpaper_settings", Activity.MODE_PRIVATE);
         apply(read());
@@ -52,6 +59,15 @@ final class TerminalAppearance {
         editor.apply();
     }
 
+    void setLoop(MotionClip clip) { wallpaper.setLoop(clip); }
+    void onVisible(boolean value) { wallpaper.onVisible(value); }
+    boolean paused() { return prefs.getBoolean("loop_paused",false); }
+    void togglePause() {
+        boolean pause = !paused();
+        prefs.edit().putBoolean("loop_paused",pause).apply();
+        apply(read());
+    }
+
     void setWallpaper(Bitmap image) {
         wallpaper.setImage(image);
     }
@@ -59,7 +75,8 @@ final class TerminalAppearance {
     private void apply(AppearanceSettings settings) {
         terminal.setTerminalWallpaperVisibility(settings.get(AppearanceSettings.WALLPAPER));
         terminal.setTerminalWallpaperOpacity(settings.get(AppearanceSettings.OPACITY));
-        wallpaper.setBlur(settings.get(AppearanceSettings.BLUR));
+        wallpaper.configure(settings.get(AppearanceSettings.BLUR), !paused() &&
+            settings.get(AppearanceSettings.WALLPAPER)>0 && settings.get(AppearanceSettings.OPACITY)>0);
         terminal.setTerminalGrain(settings.get(AppearanceSettings.GRAIN));
         // Leave the text, press feedback, and input targets at full opacity.
         keys.getBackground().mutate().setAlpha(settings.backgroundAlpha(AppearanceSettings.KEYS));

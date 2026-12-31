@@ -19,8 +19,12 @@ final class HyprBar extends FrameLayout {
     private final int[] bounds = new int[9];
     private final String[] names;
     private TileStyle theme = TileStyle.PRESETS[TileStyle.AURORA];
+    private final int[] counts = new int[Desks.COUNT];
     private int mode, active, occupied, pages, page;
     private boolean zoom;
+    private android.graphics.LinearGradient rim;
+    private int rimWidth;
+    private String sessions = "";
 
     HyprBar(Context context, OnClickListener listener, OnLongClickListener hold) {
         super(context, null);
@@ -45,6 +49,7 @@ final class HyprBar extends FrameLayout {
     }
 
     void update(TileStyle style, int mode, Desks desks, TilePlan plan, boolean zoom) {
+        if (theme!=style) rim=null;
         theme=style;
         this.mode=mode;
         active=desks.current;
@@ -53,10 +58,13 @@ final class HyprBar extends FrameLayout {
         page=plan.page;
         pages=plan.pages;
         for (int i=0;i<Desks.COUNT;i++) {
+            counts[i]=desks.groups.get(i).size();
             int key=(occupied & (1<<i))==0 ? R.string.ops_desk_empty : R.string.ops_desk_switch;
-            buttons[FIRST+i].setContentDescription(getResources().getString(key,i+1));
+            buttons[FIRST+i].setContentDescription(getResources().getString(key,i+1)+" · "+counts[i]);
             buttons[FIRST+i].setSelected(active==i);
         }
+        String next = Integer.toString(counts[active]);
+        sessions = next + (counts[active]==1 ? " shell" : " shells");
         buttons[LAYOUT].setContentDescription(getResources().getString(R.string.ops_layout)+" · "+names[mode]);
         buttons[SWAP].setEnabled(plan.boxes.length>1);
         label(ZOOM,zoom ? R.string.ops_restore : R.string.ops_zoom);
@@ -81,6 +89,12 @@ final class HyprBar extends FrameLayout {
     }
 
     @Override protected void onDraw(Canvas c) {
+        if (getWidth()<=0) return;
+        if (rim==null || rimWidth!=getWidth()) {
+            rimWidth=getWidth();
+            rim=new android.graphics.LinearGradient(0,0,rimWidth,0,theme.accent,theme.edge(),
+                android.graphics.Shader.TileMode.CLAMP);
+        }
         float y=getHeight()/2f+2*u;
         capsule(c,bounds[0],bounds[4]-2*u,y);
         float mx=(bounds[4]+bounds[5])/2f;
@@ -98,13 +112,15 @@ final class HyprBar extends FrameLayout {
         float r=16*u;
         p.setStyle(Paint.Style.FILL);
         p.setColor(theme.surface);
-        p.setAlpha(237);
+        p.setAlpha(218);
         c.drawRoundRect(left,y-r,right,y+r,r,r,p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(.65f*u);
-        p.setColor(theme.ink);
-        p.setAlpha(40);
+        p.setColor(theme.edge());
+        p.setShader(rim);
+        p.setAlpha(130);
         c.drawRoundRect(left,y-r,right,y+r,r,r,p);
+        p.setShader(null);
         p.setStyle(Paint.Style.FILL);
     }
 
@@ -138,18 +154,24 @@ final class HyprBar extends FrameLayout {
                 int slot=kind-FIRST;
                 if(active==slot) {
                     p.setColor(theme.accent);
-                    c.drawRoundRect(-12,-11,12,11,11,11,p);
+                    float r=Math.min(11,theme.radius+3);
+                    c.drawRoundRect(-13,-11,13,11,r,r,p);
                     p.setColor(theme.surface);
                 } else if ((occupied & (1<<slot))==0) p.setAlpha(126);
                 p.setTextSize(12.5f);
-                c.drawText(number,0,4.3f,p);
-                if(active!=slot && (occupied & (1<<slot))!=0) {
-                    p.setColor(theme.accent);
-                    c.drawCircle(0,9,1.35f,p);
+                c.drawText(number,0,counts[slot]>0 ? 2.6f : 4.3f,p);
+                if(counts[slot]>0) {
+                    p.setColor(active==slot ? theme.surface : theme.accent);
+                    int dots=Math.min(3,counts[slot]);
+                    for(int i=0;i<dots;i++) c.drawCircle((i-(dots-1)*.5f)*4,7,1.15f,p);
                 }
             } else if (kind==LAYOUT) {
                 p.setTextSize(11.5f);
                 String text=names[mode];
+                if (getWidth()/scale>=140 && pages==1) {
+                    String detail=text+" · "+sessions;
+                    if (p.measureText(detail)<104) text=detail;
+                }
                 float width=p.measureText(text);
                 boolean fits=width+32<getWidth()/scale;
                 if (fits) c.drawText(text,10,4,p);
