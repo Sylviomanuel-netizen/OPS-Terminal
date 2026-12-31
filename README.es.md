@@ -53,6 +53,12 @@ Capturas del Moto con [OPS GLASS](https://github.com/Sylviomanuel-netizen/OPS-Gl
 
 El borde celeste y el cursor indican que el panel inferior está activo. El teclado y el fondo de esta captura se obtienen por separado.
 
+### Neural Lab
+
+<p align="center"><a href="assets/hd10.3/stack-neural-lab.webp"><img src="assets/hd10.3/stack-neural-lab.webp" width="300" alt="Sol y Juan bajo la luna roja, con un panel de terminal y un teclado transparente"></a></p>
+
+El holograma del cerebro se ve detrás de las teclas de navegación y continúa bajo la fila de números. La barra espaciadora lleva la firma **SOL Y JUAN**.
+
 ## 02 / Apariencia
 
 1. Mantén pulsada la terminal y elige **Set terminal wallpaper**.

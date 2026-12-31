@@ -83,6 +83,12 @@ User customization example showing three Dwindle shells, the focused pane highli
 
 The cyan border and cursor show which pane receives input. The keyboard and wallpaper shown here are available separately.
 
+### Neural Lab
+
+<p align="center"><a href="assets/hd10.3/stack-neural-lab.webp"><img src="assets/hd10.3/stack-neural-lab.webp" width="300" alt="Sol and Juan beneath a red moon behind one terminal pane and a transparent keyboard"></a></p>
+
+The brain hologram extends from the navigation keys down through the number row. The space bar reads **SOL Y JUAN**.
+
 ## 02 / Appearance
 
 1. Long-press inside the terminal and select **Set terminal wallpaper**.
