@@ -48,7 +48,9 @@ public final class OpsWorkspace extends FrameLayout {
     private AlertDialog dialog;
     private boolean enabled, zoom, motion;
     private int mode, split, fx, fy, size;
-    private TileStyle style;
+    private TileStyle style, manualStyle;
+    private boolean wallpaperTheme;
+    private int[] lastWallpaperColors;
     private TilePlan plan;
     private int top, inset, caption;
     private TilePlan.Box ghost;
@@ -80,6 +82,8 @@ public final class OpsWorkspace extends FrameLayout {
         } catch (IllegalArgumentException invalid) {
             style = TileStyle.PRESETS[TileStyle.AURORA];
         }
+        manualStyle = style;
+        wallpaperTheme = prefs.getBoolean("wallpaper_theme", false);
         if (state != null) {
             for (int i=0;i<Desks.COUNT;i++) {
                 ArrayList<String> saved=state.getStringArrayList(ORDER+"."+i);
@@ -222,19 +226,54 @@ public final class OpsWorkspace extends FrameLayout {
         return HyprRequests.state(enabled,mode);
     }
 
+    /** Called on the UI thread when a still or the first motion frame changes. */
+    public void onWallpaperChanged(android.graphics.Bitmap image) {
+        lastWallpaperColors = null;
+        if (image != null && !image.isRecycled()) {
+            android.graphics.Bitmap sample = null;
+            try {
+                sample = android.graphics.Bitmap.createScaledBitmap(image, 32, 32, true);
+                int[] colors = new int[32 * 32];
+                sample.getPixels(colors, 0, 32, 0, 0, 32, 32);
+                lastWallpaperColors = colors;
+            } catch (IllegalArgumentException | IllegalStateException | OutOfMemoryError ignored) {
+                lastWallpaperColors = null;
+            } finally {
+                if (sample != null && sample != image) sample.recycle();
+            }
+        }
+        if (wallpaperTheme) {
+            applyWallpaperPalette();
+            applyStyle();
+        }
+    }
+
+    private void applyWallpaperPalette() {
+        if (lastWallpaperColors == null) {
+            style = manualStyle;
+            return;
+        }
+        int[] palette = WallpaperPalette.fromPixels(lastWallpaperColors);
+        style = new TileStyle(palette[0], 0xf4f8ff, palette[1],
+            manualStyle.gap, manualStyle.radius, manualStyle.activeOpacity, manualStyle.otherOpacity);
+    }
+
     public void edit() {
         if (dialog != null || host.isFinishing() || host.isDestroyed()) return;
-        dialog = TileEditor.build(host, enabled, mode, style, split, size, motion,
-            (on, layout, theme, ratio, scale, animate) -> {
+        dialog = TileEditor.build(host, enabled, mode, manualStyle, split, size, motion, wallpaperTheme,
+            (on, layout, theme, ratio, scale, animate, automatic) -> {
                 enabled = on;
                 mode = layout;
-                style = theme;
+                manualStyle = theme;
+                wallpaperTheme = automatic;
+                if (wallpaperTheme) applyWallpaperPalette(); else style = manualStyle;
                 split = ratio;
                 size = scale;
                 motion = animate;
                 zoom = false;
                 prefs.edit().putBoolean("enabled", on).putInt("mode", mode).putInt("split", split)
-                    .putInt("size", size).putBoolean("motion", motion).putString("style", style.encode()).apply();
+                    .putInt("size", size).putBoolean("motion", motion)
+                    .putBoolean("wallpaper_theme", wallpaperTheme).putString("style", manualStyle.encode()).apply();
                 applyStyle();
             });
         dialog.setOnDismissListener(d -> dialog = null);

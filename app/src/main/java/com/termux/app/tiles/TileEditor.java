@@ -24,7 +24,7 @@ import com.termux.R;
 /** Changes stay in a draft until Save. Never modifies the shell profile or terminal color files. */
 final class TileEditor {
     interface Save {
-        void apply(boolean enabled, int mode, TileStyle style, int split, int size, boolean motion);
+        void apply(boolean enabled, int mode, TileStyle style, int split, int size, boolean motion, boolean autoWallpaper);
     }
 
     private final Activity context;
@@ -37,8 +37,8 @@ final class TileEditor {
     private AlertDialog child;
 
     static AlertDialog build(Activity context, boolean enabled, int mode, TileStyle style,
-                             int split, int size, boolean animate, Save onSave) {
-        return new TileEditor(context, style).dialog(enabled, mode, split, size, animate, onSave);
+                             int split, int size, boolean animate, boolean autoWallpaper, Save onSave) {
+        return new TileEditor(context, style).dialog(enabled, mode, split, size, animate, autoWallpaper, onSave);
     }
 
     private TileEditor(Activity host, TileStyle initial) {
@@ -67,7 +67,7 @@ final class TileEditor {
         preview();
     }
 
-    private AlertDialog dialog(boolean on, int mode, int split, int scale, boolean motion, Save save) {
+    private AlertDialog dialog(boolean on, int mode, int split, int scale, boolean motion, boolean autoWallpaper, Save save) {
         CheckBox enabled = check(R.string.ops_enable, on);
         body.addView(enabled, 0);
         Spinner layout = new Spinner(context);
@@ -79,6 +79,8 @@ final class TileEditor {
         body.addView(layout, 1);
         SeekBar ratio = slider(R.string.ops_split, 25, 75, split, false);
         SeekBar size = slider(R.string.ops_float, 35, 85, scale, false);
+        CheckBox automatic = check(R.string.ops_wallpaper_theme, autoWallpaper);
+        body.addView(automatic);
         CheckBox animate = check(R.string.ops_motion, motion);
         body.addView(animate);
         Button code = new Button(context);
@@ -94,7 +96,7 @@ final class TileEditor {
             .setTitle(R.string.ops_tiles)
             .setView(scroll)
             .setPositiveButton(R.string.ops_save, (d, which) -> save.apply(enabled.isChecked(),
-                Math.max(0,layout.getSelectedItemPosition()), draft(), ratio.getProgress()+25, size.getProgress()+35, animate.isChecked()))
+                Math.max(0,layout.getSelectedItemPosition()), draft(), ratio.getProgress()+25, size.getProgress()+35, animate.isChecked(), automatic.isChecked()))
             .setNegativeButton(android.R.string.cancel, null).create();
         body.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {}

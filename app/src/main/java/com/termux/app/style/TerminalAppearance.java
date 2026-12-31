@@ -59,7 +59,10 @@ final class TerminalAppearance {
         editor.apply();
     }
 
-    void setLoop(MotionClip clip) { wallpaper.setLoop(clip); }
+    void setLoop(MotionClip clip) {
+        wallpaper.setLoop(clip);
+        if (activity.getWorkspace() != null) activity.getWorkspace().onWallpaperChanged(clip == null ? null : clip.first);
+    }
     void onVisible(boolean value) { wallpaper.onVisible(value); }
     boolean paused() { return prefs.getBoolean("loop_paused",false); }
     void togglePause() {
@@ -70,6 +73,7 @@ final class TerminalAppearance {
 
     void setWallpaper(Bitmap image) {
         wallpaper.setImage(image);
+        if (activity.getWorkspace() != null) activity.getWorkspace().onWallpaperChanged(image);
     }
 
     private void apply(AppearanceSettings settings) {

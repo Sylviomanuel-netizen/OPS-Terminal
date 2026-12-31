@@ -228,4 +228,5 @@
     <!-- Donate Preference -->
     <string name="donate_preference_title">Donate</string>
 
+    <string name="ops_wallpaper_theme">Match workspace colors to wallpaper</string>
 </resources>
