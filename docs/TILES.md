@@ -1,5 +1,7 @@
 # Hypr Shell · HD10
 
+HD10.3 adds [silent pane previews](HD10.3.md) with `hypr play "clip.mp4"`.
+
 [Español](TILES.es.md) · [Controls](#controls) · [Keyboard](#keyboard) · [Themes](#themes) · [Hardware checks](#hardware-checks)
 
 Run `hypr` in a fresh local shell with OPS Terminal visible. Starting with one shell, tap **+** twice. In Dwindle, the main pane sits above two smaller panes in portrait and to their left in landscape. Tap a smaller pane and run `hypr status`. Only that pane should print `OPS · dwindle`.
@@ -24,7 +26,7 @@ Tiling is optional and runs inside OPS Terminal. It needs no root, Wayland serve
 
 An optional short Bash alias is `alias h=hypr`. It works in the current shell until removed with `unalias h` or until that shell exits. No startup file is changed. If your profile resets PATH or already defines hypr, use `sh "$OPS_HYPR"` and `sh "$OPS_HYPR" off` in a new local shell, or set `alias h='sh "$OPS_HYPR"'` for that session. This command belongs to the integrated build. HD09 and the earlier test apps cannot invoke it.
 
-The app puts its own client in the private files directory under `.ops-hypr-v1/bin` and appends that directory to PATH for ordinary local login shells. The prefix, home, profile files, plugin launches and failsafe paths are left alone. A preexisting mismatched client is preserved and skipped. The UI accepts only predefined layout requests under a private inbox while visible. No shell command is evaluated by Android, and terminal output is never treated as a control request. Processes sharing the app UID and files can request the same UI actions. The command affects the visible workspace, including when invoked from another local pane.
+The app puts its own client in the private files directory under `.ops-hypr-v2/bin` and appends that directory to PATH for ordinary local login shells. The prefix, home, profile files, plugin launches and failsafe paths are left alone. A preexisting mismatched client is preserved and skipped. The UI accepts only predefined layout requests under a private inbox while visible. No shell command is evaluated by Android, and terminal output is never treated as a control request. Processes sharing the app UID and files can request the same UI actions. The command affects the visible workspace, including when invoked from another local pane.
 
 The client waits about three seconds for an acknowledgement and never retries a change automatically. A timeout means delivery is unconfirmed. Check `hypr status` with the app in front. Other app menus can block changes. If needed, use the native drawer.
 

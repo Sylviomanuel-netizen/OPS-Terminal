@@ -2,6 +2,7 @@
 
 | Milestone | Status | Hito |
 |:---|:---|:---|
+| HD10.3 HD Motion | Moto upgrade verified. Playback tests pending. | Fondos animados y reproducción en paneles |
 | HD10.1 window wallpaper | Moto portrait verified. Rotation and session persistence pending. | Fondo detrás del teclado translúcido |
 | HD10 Hypr Shell · tiling and themes | Source preview. Android build and ARM64 in-place update passed. Full-app interaction tests pending. | HD10 · Paneles y temas en pruebas |
 | Native terminal wallpaper | Verified in RC2 | Fondo nativo en la terminal |

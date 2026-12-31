@@ -28,6 +28,8 @@ import java.io.OutputStream;
  */
 public final class TerminalWallpaperManager {
     public static final int REQUEST_PICK_WALLPAPER = 49371;
+    public static final int PICK_MOTION = 49372;
+    private static final String LOOP = "terminal-wallpaper.opsloop";
     private static final int MAX_SOURCE_BYTES = 16 * 1024 * 1024;
     private static final int MAX_IMAGE_EDGE = 2048;
     private static final String FILE_NAME = "terminal-wallpaper.jpg";
@@ -109,6 +111,49 @@ public final class TerminalWallpaperManager {
         }
     }
 
+    public boolean hasLoop() {
+        return activity.getFileStreamPath(LOOP).isFile();
+    }
+
+    public void onVisible(boolean visible) { appearance.onVisible(visible); }
+    public boolean paused() { return appearance.paused(); }
+    public void togglePause() { appearance.togglePause(); }
+
+    public void pickMotion() {
+        if (!isCurrentOwner()) return;
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/gif","video/mp4"});
+        intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+        try {
+            activity.startActivityForResult(Intent.createChooser(intent, "GIF or MP4 · up to 15 s / 64 MiB"), PICK_MOTION);
+        } catch (RuntimeException e) { showMessage("No compatible picker available"); }
+    }
+
+    public void restoreStill() {
+        synchronized (FILE_LOCK) {
+            if (!isCurrentOwner()) return;
+            File file = activity.getFileStreamPath(LOOP);
+            if (file.exists() && !file.delete()) {
+                showMessage("Could not remove the animation");
+                return;
+            }
+            generation.incrementAndGet();
+            appearance.setWallpaper(null);
+            loadSavedWallpaper();
+        }
+    }
+
+    private void applyLoop(MotionClip loop, long request, boolean notify) {
+        activity.runOnUiThread(() -> {
+            if (!isCurrentOwner() || generation.get()!=request ||
+                activity.isFinishing() || activity.isDestroyed()) return;
+            appearance.setLoop(loop);
+            if (notify) showMessage("Silent loop saved · Set blur to 0% for motion");
+        });
+    }
+
     public void loadSavedWallpaper() {
         synchronized (FILE_LOCK) {
             if (hostDestroyed || ownerId != activeOwnerId) return;
@@ -116,6 +161,15 @@ public final class TerminalWallpaperManager {
             scheduleImageWorkLocked(() -> {
                 if (hostDestroyed ||
                     generation.get() != requestedGeneration) return;
+                File loop = activity.getFileStreamPath(LOOP);
+                if (loop.isFile()) {
+                    try {
+                        applyLoop(MotionClip.load(loop), requestedGeneration, false);
+                        return;
+                    } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                        showMessage("Animation unavailable. Showing still wallpaper.");
+                    }
+                }
                 File file = activity.getFileStreamPath(FILE_NAME);
                 if (!file.isFile()) return;
                 Bitmap bitmap = decodeBounded(file);
@@ -124,8 +178,14 @@ public final class TerminalWallpaperManager {
         }
     }
 
-    public void onImageSelected(Uri uri) {
+    public void onImageSelected(Uri uri, boolean motion) {
+        if (uri != null && !"content".equals(uri.getScheme())) {
+            showMessage("Select a local file through the Android picker");
+            return;
+        }
         if (uri == null) return;
+        if (!motion && hasLoop()) { showMessage("Restore the still wallpaper first"); return; }
+        if (motion) showMessage("Preparing a silent loop…");
         final long requestedGeneration;
         synchronized (FILE_LOCK) {
             if (hostDestroyed || ownerId != activeOwnerId) return;
@@ -148,14 +208,26 @@ public final class TerminalWallpaperManager {
                             if (hostDestroyed ||
                                 generation.get() != requestedGeneration) return;
                             total += count;
-                            if (total > MAX_SOURCE_BYTES)
-                                throw new IOException("Image exceeds 16 MiB import limit");
+                            if (total > (motion ? LoopPlan.LIMIT : MAX_SOURCE_BYTES))
+                                throw new IOException("File exceeds import limit");
                             output.write(buffer, 0, count);
                         }
                     }
                     if (hostDestroyed ||
                         generation.get() != requestedGeneration) return;
 
+                    if (motion) {
+                        encoded = File.createTempFile("motion-", ".tmp", activity.getFilesDir());
+                        MotionClip clip = MotionClip.create(staging, encoded,
+                            () -> !hostDestroyed && generation.get()==requestedGeneration);
+                        synchronized (FILE_LOCK) {
+                            if (!isCurrentOwner() || generation.get()!=requestedGeneration ||
+                                activity.isFinishing() || activity.isDestroyed()) return;
+                            Os.rename(encoded.getAbsolutePath(), activity.getFileStreamPath(LOOP).getAbsolutePath());
+                        }
+                        applyLoop(clip,requestedGeneration,true);
+                        return;
+                    }
                     Bitmap bitmap = decodeBounded(staging);
                     if (bitmap == null) throw new IOException("Cannot decode selected image");
                     if (hostDestroyed ||
@@ -187,8 +259,10 @@ public final class TerminalWallpaperManager {
                     }
 
                     applyIfCurrent(bitmap, requestedGeneration, true);
-                } catch (IOException | SecurityException e) {
-                    showMessage("Wallpaper import failed: " + e.getMessage());
+                } catch (Exception | OutOfMemoryError e) {
+                    if (generation.get()==requestedGeneration)
+                        showMessage(motion ? "Could not import. Try a smaller GIF or MP4 (15 s, 64 MiB max)."
+                            : "Could not import image (16 MiB max).");
                 } finally {
                     if (staging != null && staging.exists()) staging.delete();
                     if (encoded != null && encoded.exists()) encoded.delete();

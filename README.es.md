@@ -14,13 +14,15 @@
 
 [English](README.md) · [Validación](docs/VALIDATION.md) · [Hoja de ruta](ROADMAP.md) · [Perfil de BLACKARCH OPS](https://github.com/Sylviomanuel-netizen)
 
-## HD10.1 · Fondo de ventana
+## HD10.3 · Fondos animados y reproducción en paneles
+
+Usa un GIF o MP4 local como fondo en bucle o ejecuta `hypr play "clip.mp4"` para verlo una vez en un panel. Ambos modos admiten hasta 15 segundos sin audio. [Guía y límites](docs/HD10.3.md#español)
 
 El fondo se extiende detrás del teclado translúcido mientras los paneles se ajustan al espacio disponible. OPS Terminal es una versión independiente de [Termux 0.118.3](https://github.com/termux/termux-app), sin afiliación oficial con Termux ni BlackArch Linux.
 
-**[Descargas en GitHub](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Instalación y firma](docs/HD10.1.md#español) · [Pruebas](docs/VALIDATION.md#hd101)
+**[Descargas en GitHub](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Instalación y firma](docs/HD10.3.md#español) · [Pruebas](docs/VALIDATION.md#hd103)
 
-Busca `v2.0.0-hd.3` (1007). Si ya usas `com.termux`, verifica la firma y haz una copia antes de actualizar. Conserva tu instalación si la firma es distinta.
+HD10.3 corresponde a `v2.0.0-hd.5` (1009). Consulta las versiones publicadas para ver si ya está disponible el APK. Si ya usas `com.termux`, verifica la firma y haz una copia antes de actualizar. Conserva tu instalación si la firma es distinta.
 
 ## 01 / Hypr Shell
 

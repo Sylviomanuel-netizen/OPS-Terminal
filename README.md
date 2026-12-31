@@ -14,13 +14,15 @@
 
 [Español](README.es.md) · [Validation](docs/VALIDATION.md) · [Roadmap](ROADMAP.md) · [BLACKARCH OPS profile](https://github.com/Sylviomanuel-netizen)
 
-## HD10.1 · Window wallpaper
+## HD10.3 · HD Motion & Pane Preview
+
+Loop a local GIF or MP4 as your wallpaper, or run `hypr play "clip.mp4"` to preview it once inside a pane. Both modes are silent and support clips up to 15 seconds. [Playback guide and limits](docs/HD10.3.md)
 
 Keep one continuous background behind your terminal, extra keys and translucent keyboard. OPS Terminal is an independent fork of [Termux 0.118.3](https://github.com/termux/termux-app) with no official affiliation to Termux or BlackArch Linux.
 
-**[Download from GitHub Releases](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Install and verify](docs/HD10.1.md) · [Test results](docs/VALIDATION.md#hd101)
+**[Download from GitHub Releases](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Install and verify](docs/HD10.3.md#verify) · [Test results](docs/VALIDATION.md#hd103)
 
-Look for `v2.0.0-hd.3` (1007). Already using `com.termux`? Back up and check the signer before updating. Keep your current installation if the signatures differ.
+HD10.3 is `v2.0.0-hd.5` (1009). Check Releases for binary availability. Already using `com.termux`? Back up and check the signer before updating. Keep your current installation if the signatures differ.
 
 ## 01 / Hypr Shell
 

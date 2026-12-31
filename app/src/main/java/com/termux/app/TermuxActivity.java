@@ -184,6 +184,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
     private static final int CONTEXT_MENU_SET_WALLPAPER_ID = 12;
     private static final int CONTEXT_MENU_REMOVE_WALLPAPER_ID = 13;
     private static final int CONTEXT_MENU_TERMINAL_APPEARANCE_ID = 14;
+    private static final int PICK_LOOP_ID = 16, PAUSE_LOOP_ID = 17, STILL_ID = 18;
     private static final int CONTEXT_MENU_TILES_ID = 15;
 
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
@@ -278,9 +279,9 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == TerminalWallpaperManager.REQUEST_PICK_WALLPAPER &&
+        if ((requestCode == TerminalWallpaperManager.REQUEST_PICK_WALLPAPER || requestCode == TerminalWallpaperManager.PICK_MOTION) &&
             resultCode == RESULT_OK && data != null && mTerminalWallpaperManager != null) {
-            mTerminalWallpaperManager.onImageSelected(data.getData());
+            mTerminalWallpaperManager.onImageSelected(data.getData(), requestCode == TerminalWallpaperManager.PICK_MOTION);
         }
     }
 
@@ -321,7 +322,14 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onResume();
 
+        if (mTerminalWallpaperManager != null) mTerminalWallpaperManager.onVisible(true);
         isOnResumeAfterOnCreate = false;
+    }
+
+    @Override
+    protected void onPause() {
+        if (mTerminalWallpaperManager != null) mTerminalWallpaperManager.onVisible(false);
+        super.onPause();
     }
 
     @Override
@@ -641,8 +649,15 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         menu.add(Menu.NONE, CONTEXT_MENU_RESET_TERMINAL_ID, Menu.NONE, R.string.action_reset_terminal);
         menu.add(Menu.NONE, CONTEXT_MENU_KILL_PROCESS_ID, Menu.NONE, getResources().getString(R.string.action_kill_process, getCurrentSession().getPid())).setEnabled(currentSession.isRunning());
         menu.add(Menu.NONE, CONTEXT_MENU_STYLING_ID, Menu.NONE, R.string.action_style_terminal);
-        menu.add(Menu.NONE, CONTEXT_MENU_SET_WALLPAPER_ID, Menu.NONE, "Set terminal wallpaper");
-        menu.add(Menu.NONE, CONTEXT_MENU_REMOVE_WALLPAPER_ID, Menu.NONE, "Remove terminal wallpaper");
+        if (mTerminalWallpaperManager.hasLoop()) {
+            menu.add(Menu.NONE, PAUSE_LOOP_ID, Menu.NONE,
+                mTerminalWallpaperManager.paused() ? "Resume wallpaper" : "Pause wallpaper");
+            menu.add(Menu.NONE, STILL_ID, Menu.NONE, "Restore still wallpaper");
+        } else {
+            menu.add(Menu.NONE, CONTEXT_MENU_SET_WALLPAPER_ID, Menu.NONE, "Set terminal wallpaper");
+            menu.add(Menu.NONE, CONTEXT_MENU_REMOVE_WALLPAPER_ID, Menu.NONE, "Remove terminal wallpaper");
+        }
+        menu.add(Menu.NONE, PICK_LOOP_ID, Menu.NONE, "Motion wallpaper · GIF / MP4");
         menu.add(Menu.NONE, CONTEXT_MENU_TERMINAL_APPEARANCE_ID, Menu.NONE, R.string.ops_appearance);
         menu.add(Menu.NONE, CONTEXT_MENU_TILES_ID, Menu.NONE, R.string.ops_tiles);
         menu.add(Menu.NONE, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, Menu.NONE, R.string.action_toggle_keep_screen_on).setCheckable(true).setChecked(mPreferences.shouldKeepScreenOn());
@@ -683,6 +698,15 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
                 return true;
             case CONTEXT_MENU_KILL_PROCESS_ID:
                 showKillSessionDialog(session);
+                return true;
+            case PICK_LOOP_ID:
+                mTerminalWallpaperManager.pickMotion();
+                return true;
+            case PAUSE_LOOP_ID:
+                mTerminalWallpaperManager.togglePause();
+                return true;
+            case STILL_ID:
+                mTerminalWallpaperManager.restoreStill();
                 return true;
             case CONTEXT_MENU_SET_WALLPAPER_ID:
                 mTerminalWallpaperManager.pickWallpaper();

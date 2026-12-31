@@ -22,7 +22,7 @@ public final class HyprEnvironment extends TermuxShellEnvironmentClient {
     }
 
     private static File root(Context app) throws IOException {
-        return directory(app.getFilesDir().getCanonicalFile(),".ops-hypr-v1");
+        return directory(app.getFilesDir().getCanonicalFile(),".ops-hypr-v2");
     }
 
     static File inbox(Context app) throws IOException { return directory(root(app),"inbox"); }
