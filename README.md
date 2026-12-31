@@ -22,9 +22,13 @@ Keep one continuous background behind your terminal, extra keys and translucent 
 
 **[Download from GitHub Releases](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Install and verify](docs/HD10.3.md#verify) · [Test results](docs/VALIDATION.md#hd103)
 
-HD10.3 is `v2.0.0-hd.5` (1009). Check Releases for binary availability. Already using `com.termux`? Back up and check the signer before updating. Keep your current installation if the signatures differ.
+HD10.3 is `v2.0.0-hd.5` (1009). [Download APK](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/download/v2.0.0-hd.5/OPS-TERMINAL-2.0.0-hd.5-HD.apk). Already using `com.termux`? Back up and check the signer before updating. Keep your current installation if the signatures differ.
 
 ## 01 / Hypr Shell
+
+<p align="center"><a href="assets/hd10.3/stack-cava.mp4"><img src="assets/hd10.3/stack-cava.webp" width="432" alt="Stack layout with the player above CAVA"></a></p>
+
+Run `cava` in the second pane while music plays in the first. [Watch the silent demo · 12 s](assets/hd10.3/stack-cava.mp4)
 
 Organize live shells across three workspaces with five layouts and seven themes. The app starts in classic mode. Tiling runs inside Android without root or a desktop server.
 

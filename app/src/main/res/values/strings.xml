@@ -222,7 +222,8 @@
 
     <!-- About Preference -->
     <string name="about_preference_title">About OPS TERMINAL</string>
-    <string name="about_preference_credit">OPS TERMINAL edition by Favela · BLACKARCH OPS. Based on Termux.</string>
+    <string name="about_preference_credit">**Sol y Juan**\n\nMaintained by BlackArch OPS\n\nBased on Termux.</string>
+    <string name="ops_settings_credits" translatable="false">Sol y Juan\nMaintained by BlackArch OPS</string>
 
     <!-- Donate Preference -->
     <string name="donate_preference_title">Donate</string>

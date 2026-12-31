@@ -36,6 +36,7 @@
 
     <Preference
         app:key="about"
+        app:summary="@string/ops_settings_credits"
         app:title="@string/about_preference_title"
         app:persistent="false"/>
     <!-- app:layout="@layout/preference_markdown_text" -->

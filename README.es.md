@@ -22,9 +22,13 @@ El fondo se extiende detrás del teclado translúcido mientras los paneles se aj
 
 **[Descargas en GitHub](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases)** · [Instalación y firma](docs/HD10.3.md#español) · [Pruebas](docs/VALIDATION.md#hd103)
 
-HD10.3 corresponde a `v2.0.0-hd.5` (1009). Consulta las versiones publicadas para ver si ya está disponible el APK. Si ya usas `com.termux`, verifica la firma y haz una copia antes de actualizar. Conserva tu instalación si la firma es distinta.
+HD10.3 corresponde a `v2.0.0-hd.5` (1009). [Descargar APK](https://github.com/Sylviomanuel-netizen/OPS-Terminal/releases/download/v2.0.0-hd.5/OPS-TERMINAL-2.0.0-hd.5-HD.apk). Si ya usas `com.termux`, verifica la firma y haz una copia antes de actualizar. Conserva tu instalación si la firma es distinta.
 
 ## 01 / Hypr Shell
+
+<p align="center"><a href="assets/hd10.3/stack-cava.mp4"><img src="assets/hd10.3/stack-cava.webp" width="432" alt="Dos paneles en Stack con el reproductor arriba y CAVA abajo"></a></p>
+
+Inicia `cava` en el segundo panel mientras el primero reproduce música. [Ver la demo sin audio · 12 s](assets/hd10.3/stack-cava.mp4)
 
 Tres espacios de trabajo, cinco diseños y siete temas. La aplicación se inicia en modo clásico. Los paneles funcionan en Android sin root ni servidor gráfico.
 
