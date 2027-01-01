@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 public class ThemedExtraKeysTest {
     @Test public void restyleAndReloadPreserveModifierState() throws Exception {
-        ExtraKeysView view = new ExtraKeysView(RuntimeEnvironment.getApplication(), null);
+        ExtraKeysView view = new ExtraKeysView(RuntimeEnvironment.application, null);
         ExtraKeysInfo info = new ExtraKeysInfo("[[\"CTRL\",\"ESC\"]]", "default", ExtraKeysConstants.CONTROL_CHARS_ALIASES);
         view.reload(info);
         assertEquals(2, view.getChildCount());
