@@ -22,6 +22,7 @@ final class HyprBar extends FrameLayout {
     private final int[] counts = new int[Desks.COUNT];
     private int mode, active, occupied, pages, page;
     private boolean zoom;
+    private boolean hasSnapshot, canSwap;
     private android.graphics.LinearGradient rim;
     private int rimWidth;
     private String sessions = "";
@@ -48,12 +49,22 @@ final class HyprBar extends FrameLayout {
         buttons[index].setContentDescription(getResources().getString(res));
     }
 
-    void update(TileStyle style, int mode, Desks desks, TilePlan plan, boolean zoom) {
+    boolean update(TileStyle style, int mode, Desks desks, TilePlan plan, boolean zoom) {
+        int nextOccupied = desks.mask();
+        boolean nextCanSwap = plan.boxes.length > 1;
+        boolean countsMatch = true;
+        for (int i=0; i<Desks.COUNT; i++)
+            if (counts[i] != desks.groups.get(i).size()) countsMatch = false;
+        if (hasSnapshot && theme==style && this.mode==mode && active==desks.current &&
+            occupied==nextOccupied && this.zoom==zoom && page==plan.page &&
+            pages==plan.pages && canSwap==nextCanSwap && countsMatch) return false;
+        hasSnapshot = true;
+        canSwap = nextCanSwap;
         if (theme!=style) rim=null;
         theme=style;
         this.mode=mode;
         active=desks.current;
-        occupied=desks.mask();
+        occupied=nextOccupied;
         this.zoom=zoom;
         page=plan.page;
         pages=plan.pages;
@@ -66,10 +77,11 @@ final class HyprBar extends FrameLayout {
         String next = Integer.toString(counts[active]);
         sessions = next + (counts[active]==1 ? " shell" : " shells");
         buttons[LAYOUT].setContentDescription(getResources().getString(R.string.ops_layout)+" · "+names[mode]);
-        buttons[SWAP].setEnabled(plan.boxes.length>1);
+        buttons[SWAP].setEnabled(canSwap);
         label(ZOOM,zoom ? R.string.ops_restore : R.string.ops_zoom);
         for (Chip button:buttons) button.invalidate();
         invalidate();
+        return true;
     }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {

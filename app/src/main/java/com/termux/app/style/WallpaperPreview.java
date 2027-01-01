@@ -139,10 +139,15 @@ final class WallpaperPreview {
             int w = WallpaperBlur.scaledEdge(image.getWidth(), longest);
             int h = WallpaperBlur.scaledEdge(image.getHeight(), longest);
             Bitmap scaled = Bitmap.createScaledBitmap(image, w, h, true);
-            int[] pixels = new int[w * h];
-            scaled.getPixels(pixels, 0, w, 0, 0, w, h);
-            if (!WallpaperBlur.apply(pixels, w, h, strength)) return null;
-            return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888);
+            try {
+                int[] pixels = new int[w * h];
+                scaled.getPixels(pixels, 0, w, 0, 0, w, h);
+                if (!WallpaperBlur.apply(pixels, w, h, strength)) return null;
+                return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888);
+            } finally {
+                // createScaledBitmap can return the original when dimensions match.
+                if (scaled != image) scaled.recycle();
+            }
         } catch (RuntimeException | OutOfMemoryError unavailable) {
             // Leave the background clear instead of exposing the sharp source.
             return null;
