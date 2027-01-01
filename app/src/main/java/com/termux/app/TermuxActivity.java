@@ -838,6 +838,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
     public void setExtraKeysView(ExtraKeysView extraKeysView) {
         mExtraKeysView = extraKeysView;
+        if (mWorkspace != null) mWorkspace.applyExtraKeysTheme();
     }
 
     public DrawerLayout getDrawer() {

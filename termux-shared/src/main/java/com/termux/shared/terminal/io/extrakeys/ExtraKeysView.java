@@ -154,6 +154,7 @@ public final class ExtraKeysView extends GridLayout {
 
     /** The text color for the extra keys button. Defaults to {@link #DEFAULT_BUTTON_TEXT_COLOR}. */
     private int mButtonTextColor;
+    private boolean mThemedColors;
     /** The text color for the extra keys button when its active.
      * Defaults to {@link #DEFAULT_BUTTON_ACTIVE_TEXT_COLOR}. */
     private int mButtonActiveTextColor;
@@ -264,6 +265,34 @@ public final class ExtraKeysView extends GridLayout {
         mButtonActiveBackgroundColor = buttonActiveBackgroundColor;
     }
 
+
+    /**
+     * Restyle existing keys without recreating views or clearing modifier state.
+     * Called on the UI thread. Press and popup handlers read these same colors.
+     */
+    public void setThemedColors(boolean enabled, int accent) {
+        if (!enabled && !mThemedColors) return;
+        mThemedColors = enabled;
+        if (enabled) {
+            setButtonColors(accent, 0xffffffff, 0xe6080d14, 0xff161b21);
+        } else {
+            setButtonColors(DEFAULT_BUTTON_TEXT_COLOR, DEFAULT_BUTTON_ACTIVE_TEXT_COLOR,
+                DEFAULT_BUTTON_BACKGROUND_COLOR, DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR);
+        }
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof Button) {
+                ((Button) child).setTextColor(mButtonTextColor);
+                child.setBackgroundColor(mButtonBackgroundColor);
+            }
+        }
+        // Reapply each existing modifier state (CTRL, ALT, SHIFT, and FN).
+        if (mSpecialButtons != null) {
+            for (SpecialButtonState state : mSpecialButtons.values()) {
+                state.setIsActive(state.isActive);
+            }
+        }
+    }
 
     /** Get {@link #mButtonTextColor}. */
     public int getButtonTextColor() {
@@ -389,7 +418,8 @@ public final class ExtraKeysView extends GridLayout {
                 }
 
                 button.setText(buttonInfo.getDisplay());
-                button.setTextColor(mButtonTextColor);
+                if (!isSpecialButton(buttonInfo)) button.setTextColor(mButtonTextColor);
+                if (mThemedColors) button.setBackgroundColor(mButtonBackgroundColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
 

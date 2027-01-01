@@ -9,6 +9,7 @@ on:
       - feature/hd104-glass-preview
       - feature/hd104-motion-improvements
       - feature/hd105-wallpaper-theme
+      - feature/hd106-themed-keys
       - main
   workflow_dispatch:
 
@@ -50,12 +51,12 @@ jobs:
           sdk_tools="$ANDROID_HOME/build-tools/30.0.2"
           apk="app/build/outputs/apk/release/termux-app_release_universal.apk"
           output="$RUNNER_TEMP/ops-terminal-hd"
-          unsigned="ops-terminal-2.0.0-hd.7-unsigned.apk"
-          source="ops-terminal-2.0.0-hd.7-source.tar.gz"
+          unsigned="ops-terminal-2.0.0-hd.8-unsigned.apk"
+          source="ops-terminal-2.0.0-hd.8-source.tar.gz"
           mkdir -- "$output"
 
           "$sdk_tools/aapt" dump badging "$apk" > "$output/android-badging.txt"
-          grep -Eq "^package: name='com\.termux' versionCode='1011' versionName='2\.0\.0-hd\.7'" "$output/android-badging.txt"
+          grep -Eq "^package: name='com\.termux' versionCode='1012' versionName='2\.0\.0-hd\.8'" "$output/android-badging.txt"
           grep -Fxq "application-label:'OPS TERMINAL'" "$output/android-badging.txt"
           if grep -Eq '^application-(debuggable|testOnly)' "$output/android-badging.txt"; then
             echo "Candidate must be a non-debuggable release APK" >&2
@@ -81,7 +82,7 @@ jobs:
           print("Embedded hypr client matches the source")
           PYTHON
 
-          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.7/ "$GITHUB_SHA" |
+          git archive --format=tar --prefix=ops-terminal-2.0.0-hd.8/ "$GITHUB_SHA" |
             gzip -n > "$output/$source"
           install -m 0644 "$apk" "$output/$unsigned"
 
