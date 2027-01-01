@@ -28,6 +28,12 @@ public class ThemedExtraKeysTest {
         view.reload(info);
         assertEquals(Boolean.TRUE, view.readSpecialButton(SpecialButton.CTRL, false));
         assertEquals(0xffffffff, ((Button)view.getChildAt(0)).getCurrentTextColor());
+        int cyanBackground = ((android.graphics.drawable.ColorDrawable)view.getChildAt(1).getBackground()).getColor();
+        view.setThemedColors(true, 0xffff7777);
+        int redBackground = ((android.graphics.drawable.ColorDrawable)view.getChildAt(1).getBackground()).getColor();
+        assertNotEquals(cyanBackground, redBackground);
+        assertEquals(0xffff7777, ((Button)view.getChildAt(1)).getCurrentTextColor());
+        assertEquals(Boolean.TRUE, view.readSpecialButton(SpecialButton.CTRL, false));
         view.setThemedColors(false, 0);
         assertEquals(Boolean.TRUE, view.readSpecialButton(SpecialButton.CTRL, false));
         assertEquals(ExtraKeysView.DEFAULT_BUTTON_ACTIVE_TEXT_COLOR, ((Button)view.getChildAt(0)).getCurrentTextColor());

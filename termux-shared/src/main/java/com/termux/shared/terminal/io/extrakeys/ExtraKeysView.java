@@ -274,7 +274,11 @@ public final class ExtraKeysView extends GridLayout {
         if (!enabled && !mThemedColors) return;
         mThemedColors = enabled;
         if (enabled) {
-            setButtonColors(accent, 0xffffffff, 0xe6080d14, 0xff161b21);
+            // Tint the key surfaces with the selected theme while keeping text readable.
+            int r = (accent >>> 16) & 255, g = (accent >>> 8) & 255, b = accent & 255;
+            int normal = 0xf0000000 | ((r/5)<<16) | ((g/5)<<8) | (b/5);
+            int pressed = 0xff000000 | ((r/4)<<16) | ((g/4)<<8) | (b/4);
+            setButtonColors(accent, 0xffffffff, normal, pressed);
         } else {
             setButtonColors(DEFAULT_BUTTON_TEXT_COLOR, DEFAULT_BUTTON_ACTIVE_TEXT_COLOR,
                 DEFAULT_BUTTON_BACKGROUND_COLOR, DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR);

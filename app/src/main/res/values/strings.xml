@@ -229,5 +229,4 @@
     <string name="donate_preference_title">Donate</string>
 
     <string name="ops_wallpaper_theme">Match workspace colors to wallpaper</string>
-    <string name="ops_themed_extra_keys">Match extra key colors to theme</string>
 </resources>

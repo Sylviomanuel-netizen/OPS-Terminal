@@ -49,7 +49,7 @@ public final class OpsWorkspace extends FrameLayout {
     private boolean enabled, zoom, motion;
     private int mode, split, fx, fy, size;
     private TileStyle style, manualStyle;
-    private boolean wallpaperTheme, themedKeys;
+    private boolean wallpaperTheme;
     private int[] lastWallpaperColors;
     private TilePlan plan;
     private int top, inset, caption;
@@ -84,7 +84,6 @@ public final class OpsWorkspace extends FrameLayout {
         }
         manualStyle = style;
         wallpaperTheme = prefs.getBoolean("wallpaper_theme", false);
-        themedKeys = prefs.getBoolean("themed_extra_keys", false);
         if (state != null) {
             for (int i=0;i<Desks.COUNT;i++) {
                 ArrayList<String> saved=state.getStringArrayList(ORDER+"."+i);
@@ -192,7 +191,7 @@ public final class OpsWorkspace extends FrameLayout {
     public void applyExtraKeysTheme() {
         if (host == null || style == null) return;
         com.termux.shared.terminal.io.extrakeys.ExtraKeysView keys = host.getExtraKeysView();
-        if (keys != null) keys.setThemedColors(themedKeys, ExtraKeyPalette.readableAccent(style.accent));
+        if (keys != null) keys.setThemedColors(true, ExtraKeyPalette.readableAccent(style.accent));
     }
 
     private void applyStyle() {
@@ -269,13 +268,12 @@ public final class OpsWorkspace extends FrameLayout {
 
     public void edit() {
         if (dialog != null || host.isFinishing() || host.isDestroyed()) return;
-        dialog = TileEditor.build(host, enabled, mode, manualStyle, split, size, motion, wallpaperTheme, themedKeys,
-            (on, layout, theme, ratio, scale, animate, automatic, colorKeys) -> {
+        dialog = TileEditor.build(host, enabled, mode, manualStyle, split, size, motion, wallpaperTheme,
+            (on, layout, theme, ratio, scale, animate, automatic) -> {
                 enabled = on;
                 mode = layout;
                 manualStyle = theme;
                 wallpaperTheme = automatic;
-                themedKeys = colorKeys;
                 if (wallpaperTheme) applyWallpaperPalette(); else style = manualStyle;
                 split = ratio;
                 size = scale;
@@ -283,8 +281,7 @@ public final class OpsWorkspace extends FrameLayout {
                 zoom = false;
                 prefs.edit().putBoolean("enabled", on).putInt("mode", mode).putInt("split", split)
                     .putInt("size", size).putBoolean("motion", motion)
-                    .putBoolean("wallpaper_theme", wallpaperTheme).putBoolean("themed_extra_keys", themedKeys)
-                    .putString("style", manualStyle.encode()).apply();
+                    .putBoolean("wallpaper_theme", wallpaperTheme).putString("style", manualStyle.encode()).apply();
                 applyStyle();
             });
         dialog.setOnDismissListener(d -> dialog = null);
